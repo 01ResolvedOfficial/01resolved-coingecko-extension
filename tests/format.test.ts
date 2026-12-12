@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { dec, div, toFixed, toPlain, trunc } from '../src/ui/decimal';
+import {
+  formatCompactValue,
+  formatCount,
+  formatPremium,
+  formatRunway,
+  formatTokenPrice,
+  formatUsd,
+  formatValue,
+} from '../src/ui/format';
+
+// Expected strings are what www.01resolved.com shows for the same values.
+describe('formatUsd (figure cards: two decimals cut toward zero)', () => {
+  it.each([
+    ['1816750.02934747', '$1.81M'],
+    ['1834567', '$1.83M'],
+    ['1800000', '$1.80M'],
+    ['2000000', '$2M'],
+    ['129000', '$129K'],
+    ['34587.12', '$34.58K'],
+    ['51974.37996676867195024196892084', '$51.97K'],
+    ['1894177.18482450733591361525081876', '$1.89M'],
+    ['49305674.909115', '$49.30M'],
+    ['590.71', '$590.71'],
+    ['1.95', '$1.95'],
+    ['0', '$0'],
+    ['0.004', '<$0.01'],
+    ['-14523.9', '-$14.52K'],
+    ['1234567890123', '$1.23T'],
+  ])('%s -> %s', (value, expected) => expect(formatUsd(value)).toBe(expected));
+
+  it('rounds half up when asked', () => expect(formatUsd('1816750.02934747', 'half-up')).toBe('$1.82M'));
+  it('pads whole amounts like the Treasury card', () => {
+    expect(formatUsd('2000000', 'half-up', true)).toBe('$2.00M');
+    expect(formatUsd('9535000', 'half-up', true)).toBe('$9.54M');
+  });
+});
+
+describe('formatTokenPrice (NAV per token)', () => {
+  it.each([
+    ['0.171903931517689634', '$0.1719'],
+    ['0.0012345', '$0.001235'],
+    ['0.99996', '$1.000'],
+    ['1.8013196435653513', '$1.80'],
+    ['1234.5', '$1,234.50'],
+    ['0', '$0.00'],
+    ['-1', '–'],
+  ])('%s -> %s', (value, expected) => expect(formatTokenPrice(value)).toBe(expected));
+});
+
+describe('formatPremium', () => {
+  it.each([
+    ['32.450575912998254079', '+32.45%'],
+    ['149', '+149%'],
+    ['-12.3', '-12.3%'],
+    ['561.7349', '+561.73%'],
+    ['1234.5', '+1,234.5%'],
+    ['0', '0%'],
+  ])('%s -> %s', (value, expected) => expect(formatPremium(value)).toBe(expected));
+});
+
+describe('formatRunway', () => {
+  it.each([
+    ['8.635347130427443483', '12.111666862316446149', '8–13 mo'],
+    ['10', '10', '10–10 mo'],
+    ['0.5', '0.9', '<1 mo'],
+    ['30', '40', '2+ yr'],
+    ['5.5', '36', '5 mo–3 yr'],
+    ['5.5', '36.01', '5 mo–4 yr'],
+    [null, '3', '–'],
+    ['-1', '3', '–'],
+  ])('%s, %s -> %s', (min, max, expected) => expect(formatRunway(min, max)).toBe(expected));
+});
+
+describe('operating metric values', () => {
+  it.each([
+    ['289590.96', 'USD', '$289.6K'],
+    ['1201971.05', 'USD', '$1.2M'],
+    ['-159241.74', 'USD', '-$159.2K'],
+    ['1000000', 'USD', '$1M'],
+    ['999950', 'USD', '$1000K'],
+    ['25', 'count', '25'],
+    ['9999', 'count', '9,999'],
+    ['12345', 'count', '12.3K'],
+    ['650.5', 'USD', '$650.5'],
+  ] as const)('compact %s %s -> %s', (value, unit, expected) => expect(formatCompactValue(value, unit)).toBe(expected));
+
+  it.each([
+    ['-4726.44', 'USD', '-$4,726.44'],
+    ['65299.66', 'USD', '$65,299.66'],
+    ['12.5', 'count', '13'],
+    ['1e-7', 'USD', '$0.00'],
+  ] as const)('full %s %s -> %s', (value, unit, expected) => expect(formatValue(value, unit)).toBe(expected));
+
+  it('formats counts', () => expect(formatCount(6454)).toBe('6,454'));
+});
+
+describe('decimal', () => {
+  it('rounds halves away from zero', () => {
+    expect(toFixed(dec('2.25'), 1)).toBe('2.3');
+    expect(toFixed(dec('-2.25'), 1)).toBe('-2.3');
+    expect(toFixed(dec('-0.04'), 1)).toBe('0.0');
+  });
+  it('divides exactly before rounding', () => expect(toPlain(div(dec('1'), dec('3'), 4))).toBe('0.3333'));
+  it('cuts toward zero', () => expect(toPlain(trunc(dec('-1.239'), 2))).toBe('-1.23'));
+  it('reads exponent notation', () => expect(toPlain(dec('1.5e3'))).toBe('1500'));
+  it('rejects garbage', () => expect(() => dec('abc')).toThrow());
+});

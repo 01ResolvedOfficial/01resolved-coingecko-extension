@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>01Resolved Token Fundamentals</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font: 14px/20px Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        --muted: #64748b;
+        --line: #e5e7eb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --muted: #9eb0c7;
+          --line: #212d3b;
+        }
+      }
+      input[type="checkbox"] {
+        accent-color: #00a83e;
+      }
+      body {
+        margin: 0;
+        width: 300px;
+        padding: 16px;
+      }
+      h1 {
+        font-size: 15px;
+        margin: 0 0 12px;
+      }
+      h1 b {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      p {
+        margin: 0 0 8px;
+      }
+      a {
+        color: #00a83e;
+        font-weight: 600;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Data by <b>01RESOLVED</b></h1>
+    <div id="status"><p class="muted">Checking this tab…</p></div>
+    <label><input id="enabled" type="checkbox" /> Show 01Resolved data on CoinGecko</label>
+    <script src="popup.js"></script>
+  </body>
+</html>

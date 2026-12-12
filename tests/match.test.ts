@@ -1,0 +1,135 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fixtureKey } from '../src/adapters/fixture-key';
+import { metricLabel, toMonths, yesterdayUtc } from '../src/adapters/resolved';
+import { coinIdFromPath } from '../src/content/anchors';
+
+const UMBRA = 'PRVT6TB7uss3FrUd2D9xs2zqDBsa3GbMJMwCQsgmeta';
+const ORE = 'oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp';
+
+const store = new Map<string, unknown>();
+const calls: string[] = [];
+
+// A Chrome stand-in: storage in memory, message listeners collected.
+vi.stubGlobal('chrome', {
+  storage: {
+    local: {
+      get: async (key: string | string[]) =>
+        Object.fromEntries(
+          [key]
+            .flat()
+            .map((k) => [k, store.get(k)])
+            .filter(([, v]) => v !== undefined),
+        ),
+      set: async (items: Record<string, unknown>) => {
+        for (const [k, v] of Object.entries(items)) store.set(k, v);
+      },
+    },
+  },
+  runtime: { onMessage: { addListener: () => undefined } },
+});
+
+vi.stubGlobal('fetch', async (input: string | URL) => {
+  const url = String(input);
+  calls.push(url);
+  if (url.includes('api.coingecko.com/api/v3/coins/list')) {
+    return Response.json([
+      { id: 'bitcoin', platforms: {} },
+      { id: 'umbra', platforms: { solana: UMBRA } },
+      { id: 'ore', platforms: { solana: ORE } },
+      { id: 'some-solana-coin', platforms: { solana: 'Other111' } },
+    ]);
+  }
+  if (url.includes('01resolved.com/api/ownership-coins')) {
+    return Response.json({
+      data: [
+        { organizationSlug: 'umbra', baseMint: UMBRA, title: 'Umbra', tokenSymbol: 'UMBRA', holdersCount: '6454' },
+      ],
+    });
+  }
+  return new Response('not found', { status: 404 });
+});
+
+const { match } = await import('../src/background/index');
+
+describe('matching a CoinGecko coin to 01Resolved', () => {
+  beforeEach(() => {
+    store.clear();
+    calls.length = 0;
+  });
+
+  it('matches by Solana mint', async () => {
+    expect(await match('umbra')).toEqual({
+      cgId: 'umbra',
+      slug: 'umbra',
+      kind: 'ownership',
+      name: 'Umbra',
+      symbol: 'UMBRA',
+      mint: UMBRA,
+    });
+  });
+
+  it('matches a tracked asset outside the directory', async () => {
+    expect((await match('ore'))?.kind).toBe('tracked');
+  });
+
+  it('never calls 01Resolved for a coin that is not on Solana', async () => {
+    expect(await match('bitcoin')).toBeNull();
+    expect(calls.some((u) => u.includes('01resolved'))).toBe(false);
+  });
+
+  it('returns null for a Solana coin 01Resolved does not cover', async () => {
+    expect(await match('some-solana-coin')).toBeNull();
+  });
+
+  it('reads the CoinGecko list once a day, not per page', async () => {
+    await match('umbra');
+    await match('bitcoin');
+    await match('umbra');
+    expect(calls.filter((u) => u.includes('coins/list'))).toHaveLength(1);
+  });
+});
+
+describe('coin page paths', () => {
+  it.each([
+    ['/en/coins/umbra', 'umbra'],
+    ['/coins/bitcoin', 'bitcoin'],
+    ['/zh-tw/coins/jupiter-exchange-solana/', 'jupiter-exchange-solana'],
+    ['/en/coins/umbra/historical_data', null],
+    ['/en', null],
+    ['/en/categories/solana', null],
+  ])('%s -> %s', (path, id) => expect(coinIdFromPath(path)).toBe(id));
+});
+
+describe('01Resolved responses', () => {
+  it('adds up categories with the same name', () => {
+    const months = toMonths(
+      [
+        {
+          period: '2026-07-01',
+          revenue: '3.3',
+          details: [
+            { source: 'Protocol fees', revenue: '1.1' },
+            { source: ' Protocol fees ', revenue: '2.2' },
+          ],
+        },
+      ],
+      'revenue',
+    );
+    expect(months).toEqual([{ month: '2026-07', total: '3.3', details: { 'Protocol fees': '3.3' } }]);
+  });
+
+  it("uses the project's own metric names", () => {
+    expect(metricLabel('umbra', 'value_held_usd')).toBe('Total Value Shielded');
+    expect(metricLabel('umbra', 'daily_active_users')).toBe('Daily Active Users');
+    expect(metricLabel('anything', 'brand_new_metric')).toBe('Brand New Metric');
+  });
+
+  it('runs operating figures through yesterday (UTC)', () => {
+    expect(yesterdayUtc(new Date('2026-12-12T00:30:00Z'))).toBe('2026-12-11');
+  });
+
+  it('keys fixtures without dates', () => {
+    const url = new URL('https://www.01resolved.com/api/growth-feed?slug=umbra&from=2020-01-01&to=2026-12-11');
+    expect(fixtureKey(url)).toBe('growth-feed__slug_umbra');
+  });
+});

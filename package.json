@@ -1,0 +1,35 @@
+{
+  "name": "01resolved-coingecko-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "01Resolved token fundamentals on CoinGecko coin pages",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.17.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "zip": "node scripts/build.mjs --zip",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "fixtures": "esbuild scripts/record-fixtures.ts --bundle --platform=node --format=esm --packages=external --define:__FIXTURES__=false --log-level=warning --outfile=node_modules/.cache/record-fixtures.mjs && node node_modules/.cache/record-fixtures.mjs",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/chrome": "^0.3.10",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

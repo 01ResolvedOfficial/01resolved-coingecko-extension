@@ -1,0 +1,52 @@
+// Every network call the extension makes runs here, behind a cache, so CoinGecko pages never wait on or break
+// because of 01Resolved or the CoinGecko API.
+import { priceHistory, solanaMints } from '../adapters/coingecko';
+import { directory, financials, fundamentals, growth, navHistory } from '../adapters/resolved';
+import type { Match, Request, Response } from '../adapters/types';
+import { cached, HOUR, MINUTE } from './cache';
+
+/** The 01Resolved coin behind a CoinGecko id, or null. Coins not listed on Solana never reach 01Resolved. */
+export async function match(cgId: string): Promise<Match | null> {
+  const mints = await cached('cg:solana-mints', 24 * HOUR, solanaMints);
+  const mint = mints[cgId];
+  if (!mint) return null;
+  const coins = await cached('o1r:directory', HOUR, directory);
+  const coin = coins[mint];
+  if (!coin) return null;
+  const { holders: _holders, ...rest } = coin;
+  return { ...rest, cgId };
+}
+
+async function handle(request: Request): Promise<unknown> {
+  switch (request.type) {
+    case 'match':
+      return match(request.cgId);
+    case 'fundamentals': {
+      const { match: coin } = request;
+      const coins = await cached('o1r:directory', HOUR, directory);
+      const holders = coins[coin.mint]?.holders ?? null;
+      return cached(`o1r:fundamentals:${coin.slug}`, 10 * MINUTE, () => fundamentals(coin, holders));
+    }
+    case 'nav':
+      return cached(`o1r:nav:${request.slug}:${request.range}`, 10 * MINUTE, () =>
+        navHistory(request.slug, request.range),
+      );
+    case 'price':
+      return cached(`cg:price:${request.cgId}:${request.days}`, 5 * MINUTE, () =>
+        priceHistory(request.cgId, request.days),
+      );
+    case 'growth':
+      return cached(`o1r:growth:${request.slug}`, 10 * MINUTE, () => growth(request.slug));
+    case 'financials':
+      return cached(`o1r:financials:${request.match.slug}`, 10 * MINUTE, () => financials(request.match));
+  }
+}
+
+chrome.runtime.onMessage.addListener((request: Request, _sender, sendResponse: (r: Response<unknown>) => void) => {
+  handle(request)
+    .then((data) => sendResponse({ ok: true, data }))
+    .catch((error: unknown) =>
+      sendResponse({ ok: false, error: error instanceof Error ? error.message : String(error) }),
+    );
+  return true; // answer asynchronously
+});

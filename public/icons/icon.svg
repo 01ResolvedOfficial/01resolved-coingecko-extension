@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>01Resolved</title>
+  <rect width="128" height="128" rx="28" fill="#0f172a"/>
+  <text x="64" y="84" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, monospace" font-weight="700" font-size="60" fill="#ffffff" letter-spacing="-2">01</text>
+  <rect x="30" y="96" width="68" height="6" rx="3" fill="#4bcc00"/>
+</svg>
