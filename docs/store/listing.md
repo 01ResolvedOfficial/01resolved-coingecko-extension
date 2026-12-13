@@ -60,7 +60,7 @@ Text to paste into the Chrome Web Store developer dashboard. Upload `01resolved-
 | `storage`                           | Caches API responses for a few minutes to a day, so the extension stays within the public APIs' rate limits, and keeps the on/off setting. |
 | Host `https://www.coingecko.com/*`  | Adds the fundamentals sections to CoinGecko coin pages.                                                                                    |
 | Host `https://api.coingecko.com/*`  | Reads the coin list (to find a coin's Solana token address) and the coin's price history from the CoinGecko API.                           |
-| Host `https://www.01resolved.com/*` | Reads the coin's published fundamentals from 01Resolved.                                                                                   |
+| Host `https://www.01resolved.com/*` | Reads the coin's published fundamentals from 01Resolved. When the visitor is signed in to 01Resolved in the same browser, the browser attaches that sign-in to the one request for full NAV history; the extension never reads it. |
 
 **Remote code:** No, I am not using remote code. All scripts are in the package.
 
