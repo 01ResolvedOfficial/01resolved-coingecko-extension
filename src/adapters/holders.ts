@@ -75,7 +75,7 @@ export function registryNames(groups: AccountGroup[]): Map<string, string> {
 
 /** The site's order: a curated name, then the shared wallet identity, then the project's registry. */
 export const walletName = (owner: string, identities: Map<string, string | null>, registry: Map<string, string>) =>
-  CURATED_NAMES[owner] || identities.get(owner) || registry.get(owner) || null;
+  CURATED_NAMES[owner] || registry.get(owner) || identities.get(owner) || null;
 
 /** Balance times the snapshot price, exact, as the site values a total-supply row the API leaves unvalued. */
 export function holderValue(balance: string, price: string | null | undefined): string | null {
@@ -104,12 +104,15 @@ export async function holders(match: Match): Promise<Holders | null> {
   if (!ranked.length) return null;
 
   const [identities, registry] = await Promise.all([
-    getJson<{ data: Identity[] }>('/api/account/meta/wallet-identities', {
-      chain: 'solana',
-      addresses: ranked.map((row) => row.owner).join(','),
-    })
-      .then((res) => new Map(res.data.map((identity) => [identity.address, identity.displayName])))
-      .catch(() => new Map<string, string | null>()),
+    // As on the site: shared wallet names label rows only for tracked assets.
+    match.kind === 'tracked'
+      ? getJson<{ data: Identity[] }>('/api/account/meta/wallet-identities', {
+          chain: 'solana',
+          addresses: ranked.map((row) => row.owner).join(','),
+        })
+          .then((res) => new Map(res.data.map((identity) => [identity.address, identity.displayName])))
+          .catch(() => new Map<string, string | null>())
+      : new Map<string, string | null>(),
     // Names are a nicety: the table still shows addresses when either lookup fails.
     getJson<{ data: AccountGroup[] }>('/api/account/grouped', { slug: match.slug })
       .then((res) => registryNames(res.data ?? []))
@@ -128,7 +131,7 @@ export async function holders(match: Match): Promise<Holders | null> {
   return {
     basis: effective ? 'effective' : 'total',
     count: view?.totalHolders ?? body.meta.totalItems ?? null,
-    listed: body.meta.totalItems,
+    listed: body.meta.totalItems ?? ranked.length,
     adjusted: effective ? { supply: view?.effectiveSupply ?? null, holders: view?.eligibleHolders ?? null } : null,
     showValue: effective || Boolean(price),
     rows,
