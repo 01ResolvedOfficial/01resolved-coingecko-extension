@@ -21,6 +21,8 @@ Each section has a Snapshot button that saves it as a PNG.
 
 ![The Financials tab on Umbra's CoinGecko page](docs/screenshots/umbra-financials-tab.png)
 
+![The Treasury tab on Umbra's CoinGecko page](docs/store/screenshot-2-treasury.png)
+
 The figures are the ones www.01resolved.com shows for the same coin, rounded the same way. The extension computes one figure of its own: Net in the statement table (revenue minus expenses), shown only where 01Resolved publishes both. A few more are worked out the way the site works them out in the browser: the Treasury tab's shares, Top 10 Wallets (the ten largest shares of adjusted supply added up), a holder's value when 01Resolved sends a balance and a price but no value, and how long ago a rights record was reviewed.
 
 The sections follow CoinGecko's light or dark theme.
