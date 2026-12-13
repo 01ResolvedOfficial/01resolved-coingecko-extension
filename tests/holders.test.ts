@@ -100,14 +100,14 @@ describe('holder names', () => {
     expect([...registry]).toEqual([['A1', 'Buyback Vault / DAO Main']]);
   });
 
-  it('puts curated names first, then the project registry, then shared identities', () => {
+  it('puts curated names first, then shared identities, then the project registry', () => {
     const identities = new Map([
       ['GaDZnWYk7BDpGcRiEUTevfrzi7RrMwCE1JH7wjLezhqn', 'Theia'],
       ['A1', 'Shared name'],
       ['B1', null],
     ]);
     expect(walletName('GaDZnWYk7BDpGcRiEUTevfrzi7RrMwCE1JH7wjLezhqn', identities, registry)).toBe('Theia Research');
-    expect(walletName('A1', identities, registry)).toBe('Buyback Vault / DAO Main');
+    expect(walletName('A1', identities, registry)).toBe('Shared name');
     expect(walletName('A1', identities, new Map())).toBe('Shared name');
     expect(walletName('A1', new Map(), registry)).toBe('Buyback Vault / DAO Main');
     expect(walletName('B1', identities, registry)).toBeNull();
@@ -175,8 +175,8 @@ describe('reading holders', () => {
     });
     const data = await holders(UMBRA);
     expect(calls.filter((c) => c.includes('token-holders'))).toEqual(['/api/project-overview/token-holders?effective']);
-    // An ownership coin's rows are named from the project registry only, as on the site.
-    expect(calls.some((c) => c.includes('wallet-identities'))).toBe(false);
+    // Every coin's rows ask for shared wallet names, as on the site.
+    expect(calls.some((c) => c.includes('wallet-identities'))).toBe(true);
     expect(data).toMatchObject({ basis: 'effective', count: 6452, listed: 6449, showValue: true });
     expect(data?.adjusted).toEqual({ supply: '10568317.978644', holders: 6449 });
     expect(data?.rows).toEqual([
@@ -189,7 +189,7 @@ describe('reading holders', () => {
         valueUsd: '133398.99998624',
         pool: false,
       },
-      { rank: 2, owner: 'P00L', name: null, amount: '8', share: '0.00000075', valueUsd: '1.82', pool: true },
+      { rank: 2, owner: 'P00L', name: 'Some Pool', amount: '8', share: '0.00000075', valueUsd: '1.82', pool: true },
     ]);
   });
 

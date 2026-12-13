@@ -202,5 +202,8 @@ describe('reading the treasury', () => {
     await expect(treasury('umbra')).rejects.toThrow('01Resolved 429');
     serve({ '/api/dao/treasury/overview': { nav: '30875.55' }, '/api/dao/treasury/runway-breakdown': 400 });
     expect(await treasury('umbra')).toMatchObject({ nav: '30875.55', runway: null });
+    // The allocation route answers 400 for any failed read, so it throws and the last good answer stays.
+    serve({ '/api/dao/treasury/overview': { nav: '30875.55' }, '/api/dao/list-asset-allocation-breakdown': 400 });
+    await expect(treasury('umbra')).rejects.toThrow('01Resolved 400');
   });
 });

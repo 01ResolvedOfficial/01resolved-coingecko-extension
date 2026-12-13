@@ -46,3 +46,11 @@ export function change(metric: GrowthMetric, asOf: string, days: number): string
   if (isZero(baseValue)) return null;
   return `${pct(dec(latest.value), baseValue)}%`;
 }
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** `As of Dec 9` for a metric whose newest day is older than the day the figures run through, as the site notes it. */
+export const staleAsOf = (latest: string | undefined, asOf: string): string | null =>
+  !latest || latest >= asOf
+    ? null
+    : `As of ${SHORT_MONTHS[Number(latest.slice(5, 7)) - 1]} ${Number(latest.slice(8, 10))}`;

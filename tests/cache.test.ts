@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { cached, type Store } from '../src/background/cache';
+import { cached, HOUR, isOld, type Store } from '../src/background/cache';
 
 const memory = (): Store & { data: Map<string, unknown> } => {
   const data = new Map<string, unknown>();
@@ -49,6 +49,27 @@ describe('cached', () => {
         () => 5000,
       ),
     ).toBe('good');
+  });
+
+  it('stops serving a stale value a day after it expired', async () => {
+    const store = memory();
+    await cached(
+      'k',
+      1000,
+      async () => 'old',
+      store,
+      () => 0,
+    );
+    const fail = async () => Promise.reject(new Error('down'));
+    expect(await cached('k', 1000, fail, store, () => 1000 + 24 * HOUR - 1)).toBe('old');
+    await expect(cached('k', 1000, fail, store, () => 1000 + 24 * HOUR)).rejects.toThrow('down');
+  });
+
+  it('marks only cache entries a day past expiry as old', () => {
+    expect(isOld({ v: 1, exp: 0 }, 24 * HOUR)).toBe(true);
+    expect(isOld({ v: 1, exp: 0 }, 24 * HOUR - 1)).toBe(false);
+    expect(isOld(true, 10 * 24 * HOUR)).toBe(false);
+    expect(isOld(null, 10 * 24 * HOUR)).toBe(false);
   });
 
   it('does not cache a failure', async () => {

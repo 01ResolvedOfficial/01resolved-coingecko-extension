@@ -6,7 +6,7 @@ import { lineChart } from './chart';
 import { toPlain } from './decimal';
 import { h, segmented, snapshotButton } from './dom';
 import { formatCompactValue, formatValue } from './format';
-import { change, dayBefore, headline } from './growth';
+import { change, dayBefore, headline, staleAsOf } from './growth';
 import { brandLink } from './SidebarFundamentals';
 import { snapshot } from './snapshot';
 
@@ -37,11 +37,12 @@ function card(metric: GrowthMetric, asOf: string, range: Range): HTMLElement {
     .filter((p) => from === null || (p.date >= from && p.date <= asOf))
     .map((p) => ({ t: utcMs(p.date), v: Number(p.value) }));
   const span = (points.at(-1)?.t ?? 0) - (points[0]?.t ?? 0);
+  const stale = staleAsOf(metric.latest?.date, asOf);
 
   return h(
     'div',
     {},
-    h('div', { class: 'card-label' }, metric.label),
+    h('div', { class: 'card-label' }, metric.label, stale && h('span', { class: 'muted' }, ` · ${stale}`)),
     h(
       'div',
       { class: 'card-value' },

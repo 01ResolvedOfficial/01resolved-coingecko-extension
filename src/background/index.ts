@@ -7,7 +7,10 @@ import { directory, financials, fundamentals, growth, navHistory } from '../adap
 import { rights } from '../adapters/rights';
 import { treasury } from '../adapters/treasury';
 import type { Match, Request, Response } from '../adapters/types';
-import { cached, HOUR, MINUTE } from './cache';
+import { cached, HOUR, MINUTE, prune } from './cache';
+
+// Each time the service worker starts, drop cached answers too old to show.
+void prune().catch(() => undefined);
 
 /** The 01Resolved coin behind a CoinGecko id, or null. Coins not listed on Solana never reach 01Resolved. */
 export async function match(cgId: string): Promise<Match | null> {

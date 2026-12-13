@@ -16,10 +16,29 @@ interface Entry {
 
 const inflight = new Map<string, Promise<unknown>>();
 
+export const MINUTE = 60_000;
+export const HOUR = 60 * MINUTE;
+/** How long past its refresh time an answer may still be shown when a refresh fails; older ones are deleted. */
+export const STALE_LIMIT = 24 * HOUR;
+
+/** A cache entry too old to serve even as a fallback. Other values in storage (the popup's switch) are never old. */
+export const isOld = (value: unknown, now: number): boolean =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as Entry).exp === 'number' &&
+  now - (value as Entry).exp >= STALE_LIMIT;
+
+/** Deletes cached answers past the stale limit, so storage keeps no record of coins viewed long ago. */
+export async function prune(now: number = Date.now()): Promise<void> {
+  const all = await chrome.storage.local.get(null);
+  const old = Object.keys(all).filter((key) => isOld(all[key], now));
+  if (old.length) await chrome.storage.local.remove(old);
+}
+
 /**
  * Returns the cached value for `key` while it is fresh, otherwise runs `load` once (concurrent callers share the
  * same promise) and stores the result for `ttlMs`. A failed load is not cached; a stale value is served instead when
- * there is one, so a rate limit or an outage keeps the last good figures on screen.
+ * there is one, up to a day old, so a rate limit or a short outage keeps the last good figures on screen.
  */
 export async function cached<T>(
   key: string,
@@ -44,10 +63,7 @@ export async function cached<T>(
   try {
     return await pending;
   } catch (error) {
-    if (entry) return entry.v as T;
+    if (entry && !isOld(entry, now())) return entry.v as T;
     throw error;
   }
 }
-
-export const MINUTE = 60_000;
-export const HOUR = 60 * MINUTE;

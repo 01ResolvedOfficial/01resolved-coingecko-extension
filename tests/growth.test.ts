@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GrowthMetric, Observation } from '../src/adapters/types';
 import { toPlain } from '../src/ui/decimal';
-import { change, dayBefore, headline } from '../src/ui/growth';
+import { change, dayBefore, headline, staleAsOf } from '../src/ui/growth';
 
 const days = (from: string, count: number, value: (i: number) => string, version = '1.0'): Observation[] =>
   Array.from({ length: count }, (_, i) => ({
@@ -57,5 +57,14 @@ describe('stock metrics', () => {
   it('shows a rise with a plus sign', () => {
     const obs = days('2026-11-11', 31, (i) => (i === 0 ? '100' : i === 30 ? '100' : '1'));
     expect(change(metric('stock', obs), asOf, 30)).toBe('+0.0%');
+  });
+});
+
+describe('staleAsOf', () => {
+  it('names the newest day only when a feed is behind', () => {
+    expect(staleAsOf('2026-12-12', '2026-12-12')).toBeNull();
+    expect(staleAsOf(undefined, '2026-12-12')).toBeNull();
+    expect(staleAsOf('2026-12-09', '2026-12-12')).toBe('As of Dec 9');
+    expect(staleAsOf('2026-01-31', '2026-12-12')).toBe('As of Jan 31');
   });
 });

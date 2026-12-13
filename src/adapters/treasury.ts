@@ -72,11 +72,18 @@ export function toAllocation(body: AllocationBody): Treasury['allocation'] {
   return { total: body.totalValue, categories };
 }
 
-/** A breakdown 01Resolved has not published (400 or 404) is left out; any other failure throws, so the cache serves the last good answer. */
-const absentWhenMissing = (error: unknown): null => {
-  if (/^Error: 01Resolved (400|404) /.test(String(error))) return null;
-  throw error;
-};
+/**
+ * A breakdown 01Resolved has not published is left out; any other failure throws, so the cache serves the last good
+ * answer. Runway answers 400 when it has no NAV snapshot; the allocation route answers 400 for any failed read.
+ */
+const absentOn =
+  (statuses: RegExp) =>
+  (error: unknown): null => {
+    if (statuses.test(String(error))) return null;
+    throw error;
+  };
+const allocationMissing = absentOn(/^Error: 01Resolved 404 /);
+const runwayMissing = absentOn(/^Error: 01Resolved (400|404) /);
 
 /** The treasury of an ownership coin, or null when 01Resolved shows no NAV for it. */
 export async function treasury(slug: string): Promise<Treasury | null> {
@@ -85,10 +92,10 @@ export async function treasury(slug: string): Promise<Treasury | null> {
     getJson<Envelope<OverviewBody>>('/api/dao/treasury/overview', { slug, entityType: 'DAO' }),
     getJson<Envelope<AllocationBody>>('/api/dao/list-asset-allocation-breakdown', { slug, entityType: 'DAO' })
       .then((body) => toAllocation(body.data))
-      .catch(absentWhenMissing),
+      .catch(allocationMissing),
     getJson<Envelope<Runway>>('/api/dao/treasury/runway-breakdown', { slug })
       .then((body) => body.data ?? null)
-      .catch(absentWhenMissing),
+      .catch(runwayMissing),
   ]);
   const nav = overview.data?.nav;
   if (!nav) return null;
