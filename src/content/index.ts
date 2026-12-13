@@ -1,8 +1,9 @@
 import type { Match, Request, Response } from '../adapters/types';
-import { mountFinancials } from '../ui/FinancialsTab';
+import { financialsTab } from '../ui/FinancialsTab';
 import { mountOperating } from '../ui/OperatingPerformance';
 import { mountPriceVsNav } from '../ui/PriceVsNavChart';
 import { mountSidebar } from '../ui/SidebarFundamentals';
+import { mountTabs } from '../ui/tabs';
 import { coinIdFromPage, isDarkMode } from './anchors';
 import { MARK, removeAll } from './mount';
 
@@ -84,7 +85,8 @@ async function run(): Promise<void> {
     }
     if (!found.data) return settle([]);
     const context: Context = { match: found.data, dark: isDarkMode(), ask };
-    const sections = [mountSidebar, mountPriceVsNav, mountOperating, mountFinancials]
+    const mountTabBar = (ctx: Context) => mountTabs(ctx, [financialsTab]);
+    const sections = [mountSidebar, mountPriceVsNav, mountOperating, mountTabBar]
       .map((mount) => {
         try {
           return mount(context);

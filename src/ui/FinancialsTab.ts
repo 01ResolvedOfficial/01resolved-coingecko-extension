@@ -1,13 +1,11 @@
 import type { Financials, Flow, Match } from '../adapters/types';
-import { chartBlock, overviewBlocks, tabBars } from '../content/anchors';
-import type { Context, Mounted } from '../content/index';
-import { hide, MARK, shadowHost, show } from '../content/mount';
 import { barChart } from './chart';
 import { compare, type Dec, dec, isZero, sub, sum, toNumber } from './decimal';
 import { h, segmented, snapshotButton } from './dom';
 import { formatUsd } from './format';
 import { brandLink } from './SidebarFundamentals';
 import { snapshot } from './snapshot';
+import type { TabDef } from './tabs';
 
 const PERIODS = ['3M', '6M', '12M', 'All'] as const;
 export type Period = (typeof PERIODS)[number];
@@ -206,110 +204,16 @@ function panel(match: Match, data: Financials, isDark: () => boolean): HTMLEleme
   return section;
 }
 
-/** A Financials tab after CoinGecko's Overview tab, swapping the right column for monthly revenue and expenses. */
-export function mountFinancials({ match, dark, ask }: Context): Mounted | null {
-  const column = chartBlock()?.parentElement;
-  if (!column) return null;
-  const { host, root } = shadowHost('financials', dark);
-  host.hidden = true; // shown when the tab opens, so a failed request leaves nothing behind
-  column.prepend(host);
-
-  const navs: HTMLElement[] = [];
-  const tabs: HTMLAnchorElement[] = [];
-  const undo: (() => void)[] = [];
-  let isOpen = false;
-
-  const open = (event: Event) => {
-    event.preventDefault();
-    if (isOpen) return;
-    isOpen = true;
-    for (const el of overviewBlocks()) {
-      // Our other sections go too; blocks already hidden by someone else are skipped, so closing never reveals them.
-      if (el === host || el.style.display === 'none') continue;
-      hide(el);
-      undo.push(() => show(el));
-    }
-    for (const nav of navs) {
-      for (const tab of nav.querySelectorAll('a[id^="tab-"].selected')) {
-        tab.classList.remove('selected');
-        undo.push(() => tab.classList.add('selected'));
-      }
-      const indicator = nav.querySelector<HTMLElement>('.gecko-tab-panel-indicator');
-      if (indicator) {
-        const previous = indicator.style.visibility;
-        indicator.style.visibility = 'hidden';
-        undo.push(() => {
-          indicator.style.visibility = previous;
-        });
-      }
-    }
-    for (const tab of tabs) {
-      tab.classList.add('selected');
-      tab.setAttribute('aria-selected', 'true');
-      // CoinGecko draws its underline with a sliding indicator hidden above, so the open tab draws its own.
-      tab.style.boxShadow = 'inset 0 -2px 0 #4bcc00';
-    }
-    host.hidden = false;
-    window.scrollTo({ top: host.getBoundingClientRect().top + window.scrollY - 120 });
-  };
-
-  const close = () => {
-    if (!isOpen) return;
-    isOpen = false;
-    for (const step of undo.splice(0)) step();
-    for (const tab of tabs) {
-      tab.classList.remove('selected');
-      tab.setAttribute('aria-selected', 'false');
-      tab.style.boxShadow = '';
-    }
-    host.hidden = true;
-  };
-
-  // Capture phase, so the panel closes before CoinGecko's own handler switches tabs. Our tab has no `tab-` id.
-  const onNavClick = (event: Event) => {
-    if (event.target instanceof Element && event.target.closest('a[id^="tab-"]')) close();
-  };
-
-  void ask<Financials>({ type: 'financials', match }).then((res) => {
-    if (!res.ok || !host.isConnected || (!res.data.revenue && !res.data.expenses)) return;
-    root.append(panel(match, res.data, () => host.dataset.theme === 'dark'));
-    const navBars = tabBars();
-    if (!navBars.length) {
-      chartBlock()?.after(host);
-      host.hidden = false;
-      return;
-    }
-    for (const nav of navBars) {
-      const overview = nav.querySelector('a#tab-overview');
-      if (!overview) continue;
-      const template = nav.querySelector('a#tab-markets') ?? overview;
-      const tab = h(
-        'a',
-        {
-          [MARK]: 'financials-tab',
-          href: '#',
-          role: 'tab',
-          'aria-selected': 'false',
-          class: template.className,
-          onClick: open,
-        },
-        h('span', { class: template.querySelector('span')?.className }, 'Financials'),
-      );
-      tab.classList.remove('selected');
-      overview.after(tab);
-      nav.addEventListener('click', onNavClick, true);
-      navs.push(nav);
-      tabs.push(tab);
-    }
-  });
-
-  return {
-    present: () => host.isConnected && tabs.every((tab) => tab.isConnected),
-    teardown: () => {
-      close();
-      for (const tab of tabs) tab.remove();
-      for (const nav of navs) nav.removeEventListener('click', onNavClick, true);
-      host.remove();
-    },
-  };
-}
+/** The Financials tab: monthly revenue and expenses, offered when 01Resolved publishes either. */
+export const financialsTab: TabDef = {
+  id: 'financials',
+  label: 'Financials',
+  available: async ({ match, ask }) => {
+    const res = await ask<Financials>({ type: 'financials', match });
+    return res.ok && Boolean(res.data.revenue || res.data.expenses);
+  },
+  render: async ({ match, ask }, isDark) => {
+    const res = await ask<Financials>({ type: 'financials', match });
+    return res.ok && (res.data.revenue || res.data.expenses) ? panel(match, res.data, isDark) : null;
+  },
+};
