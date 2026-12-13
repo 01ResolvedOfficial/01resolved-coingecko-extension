@@ -82,6 +82,7 @@ export type Request =
   | { type: 'price'; cgId: string; days: string }
   | { type: 'growth'; slug: string }
   | { type: 'financials'; match: Match }
-  | { type: 'governance'; slug: string };
+  | { type: 'governance'; slug: string }
+  | { type: 'treasury'; slug: string };
 
 export type Response<T> = { ok: true; data: T } | { ok: false; error: string };

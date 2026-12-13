@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 import { fixtureKey } from '../src/adapters/fixture-key';
 import { governance } from '../src/adapters/governance';
 import { directory, financials, fundamentals, growth, navHistory, SITE } from '../src/adapters/resolved';
+import { treasury } from '../src/adapters/treasury';
 import type { NavRange } from '../src/adapters/types';
 
 const browser = process.env.CDP_URL
@@ -38,6 +39,7 @@ try {
     await fundamentals(match, entry.holders).catch((e) => console.warn(String(e)));
     if (match.kind === 'ownership') {
       for (const range of ['1D', '1W', '1M', '3M'] as NavRange[]) await navHistory(match.slug, range).catch(() => null);
+      await treasury(match.slug).catch((e) => console.warn(String(e)));
     }
     await growth(match.slug).catch(() => null);
     await financials(match).catch((e) => console.warn(String(e)));

@@ -12,7 +12,11 @@ export const projectUrl = (slug: string): string => `${SITE}/${encodeURIComponen
 /** Sent with every request so the site can tell the extension's traffic apart. */
 export const CLIENT_HEADER = { 'x-01r-client': 'coingecko-extension' };
 
-export async function getJson<T>(path: string, params: Record<string, string> = {}, init: RequestInit = {}): Promise<T> {
+export async function getJson<T>(
+  path: string,
+  params: Record<string, string> = {},
+  init: RequestInit = {},
+): Promise<T> {
   const url = new URL(path, SITE);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   if (__FIXTURES__) {

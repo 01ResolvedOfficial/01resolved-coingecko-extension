@@ -3,6 +3,7 @@
 import { priceHistory, solanaMints } from '../adapters/coingecko';
 import { governance } from '../adapters/governance';
 import { directory, financials, fundamentals, growth, navHistory } from '../adapters/resolved';
+import { treasury } from '../adapters/treasury';
 import type { Match, Request, Response } from '../adapters/types';
 import { cached, HOUR, MINUTE } from './cache';
 
@@ -42,6 +43,8 @@ async function handle(request: Request): Promise<unknown> {
       return cached(`o1r:financials:${request.match.slug}`, 10 * MINUTE, () => financials(request.match));
     case 'governance':
       return cached(`o1r:governance:${request.slug}`, 10 * MINUTE, () => governance(request.slug));
+    case 'treasury':
+      return cached(`o1r:treasury:${request.slug}`, 10 * MINUTE, () => treasury(request.slug));
   }
 }
 
