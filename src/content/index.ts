@@ -1,5 +1,6 @@
 import type { Match, Request, Response } from '../adapters/types';
 import { financialsTab } from '../ui/FinancialsTab';
+import { governanceTab } from '../ui/GovernanceTab';
 import { mountOperating } from '../ui/OperatingPerformance';
 import { mountPriceVsNav } from '../ui/PriceVsNavChart';
 import { mountSidebar } from '../ui/SidebarFundamentals';
@@ -85,7 +86,7 @@ async function run(): Promise<void> {
     }
     if (!found.data) return settle([]);
     const context: Context = { match: found.data, dark: isDarkMode(), ask };
-    const mountTabBar = (ctx: Context) => mountTabs(ctx, [financialsTab]);
+    const mountTabBar = (ctx: Context) => mountTabs(ctx, [financialsTab, governanceTab]);
     const sections = [mountSidebar, mountPriceVsNav, mountOperating, mountTabBar]
       .map((mount) => {
         try {

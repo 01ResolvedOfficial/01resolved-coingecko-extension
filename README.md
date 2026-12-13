@@ -12,6 +12,7 @@ On the CoinGecko page of a coin 01Resolved covers:
 - Price vs NAV, a button beside CoinGecko's chart type menu. It plots the CoinGecko price against 01Resolved's NAV per token over 24H, 7D, 1M or 3M.
 - Operating Performance below the chart: each daily metric the project reports, with its 30-day figure, the change on the prior period and a sparkline.
 - A Financials tab next to Overview: monthly revenue and expenses for 3, 6 or 12 months or the whole history, and a statement table by category.
+- A Governance tab: the latest 10 decision-market proposals with their dates, status or result, volume, trades and unique traders, the counts 01Resolved shows above its list, and a link to the rest. Metaplex and Raydium vote with their tokens instead, which 01Resolved shows only on its own site, so they have no Governance tab.
 
 Each section has a Snapshot button that saves it as a PNG.
 
@@ -43,10 +44,10 @@ The toolbar button shows whether 01Resolved covers the coin in the current tab, 
 
 ## Where the data comes from
 
-| Data                                                       | Source                                                      |
-| ---------------------------------------------------------- | ----------------------------------------------------------- |
-| Price history, coin list and contract addresses            | CoinGecko API: `/coins/list`, `/coins/{id}/market_chart`    |
-| NAV, runway, holders, operating metrics, revenue, expenses | 01Resolved, through the same public routes its website uses |
+| Data                                                                  | Source                                                      |
+| --------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Price history, coin list and contract addresses                       | CoinGecko API: `/coins/list`, `/coins/{id}/market_chart`    |
+| NAV, runway, holders, operating metrics, revenue, expenses, proposals | 01Resolved, through the same public routes its website uses |
 
 The price always comes from the CoinGecko API, never from the page. Responses are cached in the browser (the coin list for a day, prices for 5 minutes, 01Resolved figures for 10 minutes), which keeps the extension well inside the public API's rate limit.
 
