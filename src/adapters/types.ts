@@ -74,6 +74,64 @@ export interface Financials {
 
 export type NavRange = '1D' | '1W' | '1M' | '3M' | 'ALL';
 
+/** One wallet in the holders table, with the figures of the supply basis the table shows. */
+export interface HolderRow {
+  rank: number | null;
+  owner: string;
+  /** The name the 01Resolved site shows for the wallet; null shows the short address. */
+  name: string | null;
+  /** Decimal string, in tokens. */
+  amount: string;
+  /** Percent units of adjusted or total supply, as `Holders.basis` says. */
+  share: string | null;
+  valueUsd: string | null;
+  /** Held in a pool account, which can stand for many holders. */
+  pool: boolean;
+}
+
+export interface Holders {
+  /** `effective`: adjusted supply, the site's default view. `total`: total supply, when there is no adjusted view. */
+  basis: 'effective' | 'total';
+  /** Every holding wallet, as the Holders tile counts them. */
+  count: number | null;
+  /** Wallets the table ranks in all ("Showing 1-10 of N Holders"). */
+  listed: number;
+  /** Adjusted supply and the wallets that hold it; null without an adjusted view. */
+  adjusted: { supply: string | null; holders: number | null } | null;
+  /** The site hides the Value column when it has no price to value holdings with. */
+  showValue: boolean;
+  /** The top ten by rank. */
+  rows: HolderRow[];
+}
+
+export type RightStatus = 'yes' | 'conditional' | 'none' | 'unreviewed';
+
+/** One row of a published rights record, in the record's own words. */
+export interface RightsRow {
+  key: string;
+  value: string;
+  brief: string;
+  /** The full statement. */
+  sub: string;
+  /** The reference, one part per link when split on `;`. */
+  source: string;
+  /** Source links (http or https only). */
+  urls: string[];
+  status?: RightStatus;
+}
+
+/** A coin's published rights record: what its holders get and who controls what. */
+export interface Rights {
+  headline: string;
+  summary: string;
+  holder: RightsRow[];
+  control: RightsRow[];
+  revenuePolicy: 'documented' | 'undocumented' | null;
+  /** Review days (`YYYY-MM-DD`) of the rights and of the value paths. */
+  ownReviewed: string | null;
+  vpReviewed: string | null;
+}
+
 /** Messages the content script and popup send to the service worker. */
 export type Request =
   | { type: 'match'; cgId: string }
@@ -83,6 +141,8 @@ export type Request =
   | { type: 'growth'; slug: string }
   | { type: 'financials'; match: Match }
   | { type: 'governance'; slug: string }
-  | { type: 'treasury'; slug: string };
+  | { type: 'treasury'; slug: string }
+  | { type: 'holders'; match: Match }
+  | { type: 'rights'; slug: string };
 
 export type Response<T> = { ok: true; data: T } | { ok: false; error: string };

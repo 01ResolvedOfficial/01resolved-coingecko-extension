@@ -471,3 +471,239 @@ a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Holders tab */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.tile {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.tile strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 700;
+}
+.tile-sub {
+  font-size: 12px;
+}
+.holders {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.holders th,
+.holders td {
+  padding: 10px 0 10px 12px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.holders thead th {
+  font-size: 12px;
+  font-weight: 600;
+}
+.holders th:nth-child(-n + 2),
+.holders td:nth-child(-n + 2) {
+  text-align: left;
+}
+.holders th:first-child,
+.holders td:first-child {
+  padding-left: 0;
+  width: 48px;
+}
+.holders td:nth-child(2) {
+  font-weight: 600;
+}
+.pool {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.holders-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.holders-foot a {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Rights tab */
+.rights-summary {
+  margin-bottom: 20px;
+}
+.rights-summary h3,
+.rights-title,
+.rights-head h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+}
+.rights-summary p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 22px;
+}
+.rights-summary .rights-headline {
+  color: var(--text);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.rights-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .rights-cards {
+    grid-template-columns: 1fr;
+  }
+}
+.rights-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.rights-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 16px 4px;
+}
+.rights-head .muted {
+  font-size: 12px;
+}
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+}
+.count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--chip-hover);
+  font-size: 11px;
+  line-height: 16px;
+}
+.status-key {
+  display: inline-flex;
+  gap: 10px;
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--muted);
+}
+.status-key span::before,
+.right[data-status] summary::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+.right {
+  border-top: 1px solid var(--line);
+}
+.right summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.right summary::-webkit-details-marker {
+  display: none;
+}
+.right[data-status] summary::before {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  height: auto;
+  margin: 0;
+  border-radius: 0 3px 3px 0;
+}
+.right-key {
+  color: var(--muted);
+  font-weight: 500;
+}
+.right-value {
+  display: grid;
+  gap: 2px;
+  font-weight: 600;
+}
+.right-value small {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.right-detail {
+  display: grid;
+  gap: 10px;
+  padding: 0 16px 14px;
+  font-size: 13px;
+}
+.right-detail p {
+  margin: 0;
+}
+.right-detail-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.right-sources {
+  display: grid;
+  gap: 2px;
+}
+.right-sources a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.badge {
+  justify-self: start;
+  padding: 1px 8px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+[data-status="yes"] {
+  --status: #31ba7c;
+}
+[data-status="conditional"] {
+  --status: #3b9fc2;
+}
+[data-status="none"] {
+  --status: #7c8db5;
+}
+.badge {
+  color: var(--status);
+}
+.status-key span::before,
+.right[data-status] summary::before {
+  background: var(--status);
+}

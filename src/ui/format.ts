@@ -154,3 +154,22 @@ export function formatMonths(value: string | null, mode: 'floor' | 'ceil'): stri
   const up = mode === 'ceil' && compare(whole, scaled) < 0 ? 1n : 0n;
   return `${commas(String(whole.n + up))}${suffix} mo`;
 }
+
+/**
+ * Share of supply in the holders table: `6.31%`, `2%`, `<0.01%`. Two decimals rounded half up; a whole number stays
+ * bare. `-` where the site has no figure.
+ */
+export function formatSupplyShare(value: string | null): string {
+  if (value === null || value.trim() === '') return '-';
+  const number = dec(value);
+  if (!isZero(number) && compare(abs(number), dec('0.01')) < 0) return `${isNegative(number) ? '-' : ''}<0.01%`;
+  const [integer = '0', fraction = '00'] = toFixed(number, 2).split('.');
+  return `${commas(integer)}${fraction === '00' ? '' : `.${fraction}`}%`;
+}
+
+/** A percentage tile such as Top 10 Wallets: two decimals cut toward zero, trailing zeros dropped (`38.16%`, `38.1%`). */
+export function formatPercent(value: string): string {
+  const number = dec(value);
+  if (!isZero(number) && compare(abs(number), dec('0.01')) < 0) return `${isNegative(number) ? '-' : ''}<0.01%`;
+  return `${toPlain(trunc(number, 2))}%`;
+}

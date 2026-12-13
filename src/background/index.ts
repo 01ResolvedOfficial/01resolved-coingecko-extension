@@ -2,7 +2,9 @@
 // because of 01Resolved or the CoinGecko API.
 import { priceHistory, solanaMints } from '../adapters/coingecko';
 import { governance } from '../adapters/governance';
+import { holders } from '../adapters/holders';
 import { directory, financials, fundamentals, growth, navHistory } from '../adapters/resolved';
+import { rights } from '../adapters/rights';
 import { treasury } from '../adapters/treasury';
 import type { Match, Request, Response } from '../adapters/types';
 import { cached, HOUR, MINUTE } from './cache';
@@ -45,6 +47,10 @@ async function handle(request: Request): Promise<unknown> {
       return cached(`o1r:governance:${request.slug}`, 10 * MINUTE, () => governance(request.slug));
     case 'treasury':
       return cached(`o1r:treasury:${request.slug}`, 10 * MINUTE, () => treasury(request.slug));
+    case 'holders':
+      return cached(`o1r:holders:${request.match.slug}`, 10 * MINUTE, () => holders(request.match));
+    case 'rights':
+      return cached(`o1r:rights:${request.slug}`, 10 * MINUTE, () => rights(request.slug));
   }
 }
 

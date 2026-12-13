@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { dec, div, toFixed, toPlain, trunc } from '../src/ui/decimal';
 import {
+  formatAmount,
   formatCompactValue,
   formatCount,
+  formatPercent,
   formatPremium,
   formatRunway,
+  formatSupplyShare,
   formatTokenPrice,
   formatUsd,
   formatValue,
@@ -106,4 +109,37 @@ describe('decimal', () => {
   it('cuts toward zero', () => expect(toPlain(trunc(dec('-1.239'), 2))).toBe('-1.23'));
   it('reads exponent notation', () => expect(toPlain(dec('1.5e3'))).toBe('1500'));
   it('rejects garbage', () => expect(() => dec('abc')).toThrow());
+});
+
+// Umbra and Ore on the 01Resolved Holders tab.
+describe('holders figures', () => {
+  it.each([
+    ['666657.001197', '666.65K'],
+    ['300000', '300K'],
+    ['7000.00000510304', '7K'],
+    ['145227.44907965288', '145.22K'],
+    ['10568317.978644', '10.56M'],
+    ['590.71', '590.71'],
+    ['0.004', '<0.01'],
+  ])('amount %s -> %s', (value, expected) => expect(formatAmount(value)).toBe(expected));
+
+  it.each([
+    ['6.30807100', '6.31%'],
+    ['27.41973134', '27.42%'],
+    ['1.32163803', '1.32%'],
+    ['2.00001074', '2%'],
+    ['2.105', '2.11%'],
+    ['0.004', '<0.01%'],
+    ['0', '0%'],
+  ])('share %s -> %s', (value, expected) => expect(formatSupplyShare(value)).toBe(expected));
+
+  it('shows a missing share as the site does', () => expect(formatSupplyShare(null)).toBe('-'));
+
+  it.each([
+    ['38.164', '38.16%'],
+    ['38.169', '38.16%'],
+    ['38.1', '38.1%'],
+    ['40', '40%'],
+    ['0.7999999999999999', '0.79%'],
+  ])('percent tile %s -> %s', (value, expected) => expect(formatPercent(value)).toBe(expected));
 });
