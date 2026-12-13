@@ -49,12 +49,15 @@ export function mountTabs(ctx: Context, defs: TabDef[]): Mounted | null {
     if (!panel) {
       panel = h('div', {}, h('div', { class: 'empty' }, 'Loading…'));
       panels.set(def.id, panel);
-      void def.render(ctx, isDark).then((content) => {
-        panel?.replaceChildren(
-          content ?? h('div', { class: 'empty' }, '01Resolved could not be reached. Try again shortly.'),
-        );
-        if (!content) panels.delete(def.id); // ask again next time
-      });
+      void def
+        .render(ctx, isDark)
+        .catch(() => null)
+        .then((content) => {
+          panel?.replaceChildren(
+            content ?? h('div', { class: 'empty' }, '01Resolved could not be reached. Try again shortly.'),
+          );
+          if (!content) panels.delete(def.id); // ask again next time
+        });
     }
     shownPanel?.remove();
     root.append(panel);
