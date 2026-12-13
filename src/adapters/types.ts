@@ -72,7 +72,7 @@ export interface Financials {
   expenses: Flow | null;
 }
 
-export type NavRange = '1D' | '1W' | '1M' | '3M' | 'ALL';
+export type NavRange = '1D' | '1W' | '1M' | '3M';
 
 /** One wallet in the holders table, with the figures of the supply basis the table shows. */
 export interface HolderRow {

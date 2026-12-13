@@ -66,7 +66,7 @@ The price always comes from the CoinGecko API, never from the page. Responses ar
 | `https://api.coingecko.com/*`  | Prices and the coin list             |
 | `https://www.01resolved.com/*` | Fundamentals                         |
 
-The extension cannot see your tabs, history, cookies or any other site. Apart from your browser attaching your 01Resolved sign-in, if you have one, to the full NAV history request, it sends nothing about you. See [PRIVACY.md](PRIVACY.md).
+The extension cannot see your tabs, history, cookies or any other site, and it sends nothing about you. See [PRIVACY.md](PRIVACY.md).
 
 ## Development
 
@@ -78,7 +78,7 @@ pnpm check   # typecheck, lint, tests and build
 
 ## Limits
 
-- Price vs NAV goes back 3 months, or a year (YTD and 1Y) if you are signed in to www.01resolved.com in the same browser: 01Resolved shows NAV history further back only to signed-in visitors, and CoinGecko's public API serves one year of prices.
+- Price vs NAV goes back 3 months. CoinGecko's public API serves one year of prices, and 01Resolved shows NAV history further back only to signed-in visitors.
 - The sections attach to CoinGecko's page structure, checked on English pages. If CoinGecko changes it, the affected section stays hidden until the extension is updated; the page itself keeps working.
 
 ## License

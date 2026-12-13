@@ -7,24 +7,16 @@ import { h, segmented, snapshotButton } from './dom';
 import { brandLink } from './SidebarFundamentals';
 import { snapshot } from './snapshot';
 
-type Range = '24H' | '7D' | '1M' | '3M' | 'YTD' | '1Y';
+type Range = '24H' | '7D' | '1M' | '3M';
 
-const DAY = 86_400_000;
-/** Start of the current UTC year. */
-export const yearStart = (now: number = Date.now()): number => Date.UTC(new Date(now).getUTCFullYear(), 0, 1);
-
-// YTD and 1Y cut 01Resolved's full NAV history (ALL), served only to signed-in visitors. The public CoinGecko API
-// serves 365 days of prices, hence no Max.
-const RANGES: Record<Range, { nav: NavRange; days: string; from?: () => number }> = {
+// 01Resolved serves ALL only to signed-in users and the public CoinGecko API only 365 days, hence no YTD, 1Y or Max.
+const RANGES: Record<Range, { nav: NavRange; days: string }> = {
   '24H': { nav: '1D', days: '1' },
   '7D': { nav: '1W', days: '7' },
   '1M': { nav: '1M', days: '30' },
   '3M': { nav: '3M', days: '90' },
-  YTD: { nav: 'ALL', days: '365', from: () => yearStart() },
-  '1Y': { nav: 'ALL', days: '365', from: () => Date.now() - 365 * DAY },
 };
-const PUBLIC_RANGES: readonly Range[] = ['24H', '7D', '1M', '3M'];
-const SIGNED_IN_RANGES: readonly Range[] = [...PUBLIC_RANGES, 'YTD', '1Y'];
+const RANGE_NAMES: readonly Range[] = ['24H', '7D', '1M', '3M'];
 const CHART_TYPES = ['Price', 'Market Cap', 'Price vs NAV'] as const;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -113,9 +105,7 @@ export function mountPriceVsNav({ match, dark, ask }: Context): Mounted | null {
       ask<Point[]>({ type: 'nav', slug: match.slug, range: RANGES[r].nav }),
       ask<Point[]>({ type: 'price', cgId: match.cgId, days: RANGES[r].days }),
     ]);
-    const from = RANGES[r].from?.();
-    const navPoints = nav.ok ? (from === undefined ? nav.data : nav.data.filter((p) => p.t >= from)) : null;
-    const loaded = { nav: navPoints, price: price.ok ? price.data : null };
+    const loaded = { nav: nav.ok ? nav.data : null, price: price.ok ? price.data : null };
     if (nav.ok && price.ok) cache.set(r, loaded); // a failed side is asked again next time
     return loaded;
   };
@@ -154,9 +144,6 @@ export function mountPriceVsNav({ match, dark, ask }: Context): Mounted | null {
     return loaded;
   };
 
-  const onRange = (r: Range) => void pick(r);
-  let rangeControl = segmented(PUBLIC_RANGES, range, onRange, 'Range');
-
   const download = (): Promise<void> =>
     snapshot(section, {
       dark: card.host.dataset.theme === 'dark',
@@ -171,7 +158,13 @@ export function mountPriceVsNav({ match, dark, ask }: Context): Mounted | null {
       'div',
       { class: 'section-head' },
       h('div', { class: 'title' }, `${match.name} Price vs NAV`),
-      h('div', { class: 'controls' }, toggle && chartTypes(), rangeControl, snapshotButton(download)),
+      h(
+        'div',
+        { class: 'controls' },
+        toggle && chartTypes(),
+        segmented(RANGE_NAMES, range, (r) => void pick(r), 'Range'),
+        snapshotButton(download),
+      ),
     ),
     h(
       'div',
@@ -191,13 +184,6 @@ export function mountPriceVsNav({ match, dark, ask }: Context): Mounted | null {
 
   void pick(range).then(({ nav }) => {
     if (nav && nav.length >= 2) (toggle ?? card.host).hidden = false;
-  });
-  // A visitor signed in to 01Resolved in this browser also gets YTD and 1Y.
-  void ask<Point[]>({ type: 'nav', slug: match.slug, range: 'ALL' }).then((all) => {
-    if (!all.ok || all.data.length < 2 || !rangeControl.isConnected) return;
-    const next = segmented(SIGNED_IN_RANGES, range, onRange, 'Range');
-    rangeControl.replaceWith(next);
-    rangeControl = next;
   });
 
   return {
