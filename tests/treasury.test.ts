@@ -195,15 +195,17 @@ describe('reading the treasury', () => {
     await expect(treasury('umbra')).rejects.toThrow('01Resolved 404');
   });
 
-  it('fails on an outage instead of caching a missing breakdown, so the last good answer is kept', async () => {
-    serve({ '/api/dao/treasury/overview': { nav: '30875.55' }, '/api/dao/list-asset-allocation-breakdown': 503 });
-    await expect(treasury('umbra')).rejects.toThrow('01Resolved 503');
+  it('fails on a runway outage so the last good answer is kept, and loses only the block on a failed breakdown', async () => {
     serve({ '/api/dao/treasury/overview': { nav: '30875.55' }, '/api/dao/treasury/runway-breakdown': 429 });
     await expect(treasury('umbra')).rejects.toThrow('01Resolved 429');
     serve({ '/api/dao/treasury/overview': { nav: '30875.55' }, '/api/dao/treasury/runway-breakdown': 400 });
     expect(await treasury('umbra')).toMatchObject({ nav: '30875.55', runway: null });
-    // The allocation route answers 400 for any failed read, so it throws and the last good answer stays.
+    // A failed Asset Breakdown read never holds back the NAV: only that block is left out (or, through the
+    // service worker's cache, the last good breakdown is used).
     serve({ '/api/dao/treasury/overview': { nav: '30875.55' }, '/api/dao/list-asset-allocation-breakdown': 400 });
-    await expect(treasury('umbra')).rejects.toThrow('01Resolved 400');
+    expect(await treasury('umbra')).toMatchObject({ nav: '30875.55', allocation: null });
+    expect(await treasury('umbra', async () => ({ total: '1', categories: [] }))).toMatchObject({
+      allocation: { total: '1' },
+    });
   });
 });

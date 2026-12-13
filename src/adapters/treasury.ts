@@ -72,32 +72,36 @@ export function toAllocation(body: AllocationBody): Treasury['allocation'] {
   return { total: body.totalValue, categories };
 }
 
-/**
- * A breakdown 01Resolved has not published is left out; any other failure throws, so the cache serves the last good
- * answer. Runway answers 400 when it has no NAV snapshot; the allocation route answers 400 for any failed read.
- */
-const absentOn =
-  (statuses: RegExp) =>
-  (error: unknown): null => {
-    if (statuses.test(String(error))) return null;
-    throw error;
-  };
-const allocationMissing = absentOn(/^Error: 01Resolved 404 /);
-const runwayMissing = absentOn(/^Error: 01Resolved (400|404) /);
+/** Runway answers 400 when it has no NAV snapshot, which leaves its block out; any other failure throws. */
+const runwayMissing = (error: unknown): null => {
+  if (/^Error: 01Resolved (400|404) /.test(String(error))) return null;
+  throw error;
+};
 
-/** The treasury of an ownership coin, or null when 01Resolved shows no NAV for it. */
-export async function treasury(slug: string): Promise<Treasury | null> {
-  // The NAV card is required; the breakdowns are extras that leave their block out when they cannot be read.
-  const [overview, allocation, runway] = await Promise.all([
+/** The Asset Breakdown. The route answers 400 for any failed read, so every failure throws. */
+export const allocation = async (slug: string): Promise<Treasury['allocation']> =>
+  toAllocation(
+    (await getJson<Envelope<AllocationBody>>('/api/dao/list-asset-allocation-breakdown', { slug, entityType: 'DAO' }))
+      .data,
+  );
+
+/**
+ * The treasury of an ownership coin, or null when 01Resolved shows no NAV for it. `breakdown` reads the Asset
+ * Breakdown; the service worker passes a cached read, so a failed one keeps the last good breakdown and never
+ * holds back a fresh NAV. With nothing to fall back on, the block is left out, as on the site.
+ */
+export async function treasury(
+  slug: string,
+  breakdown: (slug: string) => Promise<Treasury['allocation']> = allocation,
+): Promise<Treasury | null> {
+  const [overview, assets, runway] = await Promise.all([
     getJson<Envelope<OverviewBody>>('/api/dao/treasury/overview', { slug, entityType: 'DAO' }),
-    getJson<Envelope<AllocationBody>>('/api/dao/list-asset-allocation-breakdown', { slug, entityType: 'DAO' })
-      .then((body) => toAllocation(body.data))
-      .catch(allocationMissing),
+    breakdown(slug).catch(() => null),
     getJson<Envelope<Runway>>('/api/dao/treasury/runway-breakdown', { slug })
       .then((body) => body.data ?? null)
       .catch(runwayMissing),
   ]);
   const nav = overview.data?.nav;
   if (!nav) return null;
-  return { nav, allowance: overview.data.allowance ?? null, allocation, runway };
+  return { nav, allowance: overview.data.allowance ?? null, allocation: assets, runway };
 }
