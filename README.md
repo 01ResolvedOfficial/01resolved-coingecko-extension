@@ -59,7 +59,7 @@ The price always comes from the CoinGecko API, never from the page. Responses ar
 | `https://api.coingecko.com/*`  | Prices and the coin list             |
 | `https://www.01resolved.com/*` | Fundamentals                         |
 
-The extension cannot see your tabs, history, cookies or any other site, and it sends nothing about you. See [PRIVACY.md](PRIVACY.md).
+The extension cannot see your tabs, history, cookies or any other site. Apart from your browser attaching your 01Resolved sign-in, if you have one, to the full NAV history request, it sends nothing about you. See [PRIVACY.md](PRIVACY.md).
 
 ## Development
 
