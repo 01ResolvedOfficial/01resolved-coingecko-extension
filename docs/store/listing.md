@@ -43,7 +43,9 @@ Text to paste into the Chrome Web Store developer dashboard. Upload `01resolved-
 
 **Small promo tile** (440x280): `docs/store/promo-440x280.png`
 
-**Official URL / homepage:** the public GitHub repository.
+**Official URL:** None. This pull-down lists only sites verified in Google Search Console under the publishing account; choose `www.01resolved.com` here once it is verified, to show the verified publisher badge.
+
+**Homepage URL:** the public GitHub repository. The dashboard notes that it is not verified in Search Console; that is expected for a GitHub URL and does not block submission.
 
 **Support URL:** the repository's Issues page.
 
