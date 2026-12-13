@@ -126,3 +126,28 @@ export function formatCompactValue(value: string, unit: 'USD' | 'count'): string
   }
   return formatValue(value, unit);
 }
+
+/** Token amount as the Asset Breakdown lists it: `995.20K`, `300K`, `1.60`, `<0.01`. Same cut as `formatUsd`. */
+export const formatAmount = (value: string): string => formatUsd(value).replace('$', '');
+
+/**
+ * Share of a total in percent, as the Asset Breakdown shows it: `71.3%`, `76.82%`, `<0.01%`. The categories round
+ * half up, the tokens cut to two decimals; trailing zeros are dropped.
+ */
+export function formatShare(percent: number, mode: 'round' | 'floor'): string {
+  if (!(percent >= 0.01)) return '<0.01%';
+  const value = dec(percent);
+  return `${toPlain(mode === 'round' ? round(value, 2) : trunc(value, 2))}%`;
+}
+
+/** Whole months as the Runway Breakdown rows show them: `8 mo` (rounded down), `13 mo` (rounded up), `2K mo`. */
+export function formatMonths(value: string | null, mode: 'floor' | 'ceil'): string {
+  if (!value) return UNAVAILABLE;
+  const number = dec(value);
+  if (isNegative(number)) return UNAVAILABLE;
+  const [power, suffix] = USD_SCALES.find(([k]) => exponent(number) >= k) ?? [0, ''];
+  const scaled: Dec = { n: number.n, scale: number.scale + power };
+  const whole = trunc(scaled, 0);
+  const up = mode === 'ceil' && compare(whole, scaled) < 0 ? 1n : 0n;
+  return `${commas(String(whole.n + up))}${suffix} mo`;
+}

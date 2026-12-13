@@ -336,3 +336,93 @@ a:hover {
   background: var(--chip);
   white-space: nowrap;
 }
+
+/* Treasury tab */
+.treasury-block {
+  margin-top: 24px;
+}
+.block-title {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.alloc-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--chip);
+}
+.alloc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 8px 0 16px;
+}
+.alloc-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.alloc-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .alloc-cards {
+    grid-template-columns: 1fr;
+  }
+}
+.alloc-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.alloc-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.alloc-card-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.alloc-card-head span,
+.alloc-token .muted {
+  font-size: 12px;
+}
+.alloc-card-value {
+  align-items: flex-end;
+}
+.alloc-tokens {
+  max-height: 240px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+.alloc-token {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.runway-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+}
+@media (max-width: 720px) {
+  .runway-groups {
+    grid-template-columns: 1fr;
+  }
+}

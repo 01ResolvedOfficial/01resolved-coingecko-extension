@@ -37,6 +37,7 @@ The content script reads the coin's CoinGecko id from the page (the `data-coin-a
 | CoinGecko price history (per coin and range)                        | 5 minutes  |
 | 01Resolved directory                                                | 1 hour     |
 | 01Resolved fundamentals, NAV history, operating metrics, financials | 10 minutes |
+| 01Resolved treasury allocation and runway inputs                    | 10 minutes |
 
 Two callers asking for the same thing share one request. When a refresh fails (a rate limit or an outage), the last good answer is served instead, and a section with nothing to show stays hidden.
 
@@ -50,12 +51,13 @@ Each section lives in its own shadow root with its own stylesheet, so CoinGecko'
 | Price vs NAV          | A button in the chart type row of `#gecko-coin-page-chart`; the chart card goes right after the chart                  |
 | Operating Performance | After the chart, or after Price vs NAV                                                                                 |
 | Financials            | A tab after `#tab-overview` in each tab bar; opening it hides the right column's blocks and shows the panel at its top |
+| Treasury              | A tab after Financials, on ownership coins only, opening the same way                                                  |
 
 Every lookup can fail without harm: the section simply does not appear. CoinGecko loads each coin page as a full page, but the content script also watches the URL and the DOM. When the coin changes, it removes its sections and restores anything it hid before mounting again, and a section CoinGecko re-renders away is mounted again from the cache. Light or dark follows the `tw-dark` class CoinGecko puts on the page.
 
 ## Figures
 
-01Resolved sends amounts as decimal strings. `src/ui/decimal.ts` keeps them exact, using BigInt with halves rounded away from zero, so totals and percentages come out exactly as on www.01resolved.com, which uses decimal.js the same way. `src/ui/format.ts` copies each of the site's formats: compact dollars that cut to two decimals, token prices to four significant digits, the premium with trailing zeros dropped, the runway range, and the operating metric values. `tests/format.test.ts` checks them against strings the site shows.
+01Resolved sends amounts as decimal strings. `src/ui/decimal.ts` keeps them exact, using BigInt with halves rounded away from zero, so totals and percentages come out exactly as on www.01resolved.com, which uses decimal.js the same way. `src/ui/format.ts` copies each of the site's formats: compact dollars that cut to two decimals, token prices to four significant digits, the premium with trailing zeros dropped, the runway range, and the operating metric values. `tests/format.test.ts` checks them against strings the site shows. The Treasury tab's shares divide in floating point, as the site's Asset Breakdown does, so they round the same way.
 
 Operating metrics follow the site's tiles. A flow sums the last 30 days and compares them with the 30 days before. A balance or a daily user count takes the latest day and compares it with the day 30 days earlier, and only when the methodology version is the same.
 
