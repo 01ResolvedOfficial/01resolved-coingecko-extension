@@ -169,7 +169,7 @@ export const governanceTab: TabDef = {
   label: 'Governance',
   available: async ({ match, ask }) => {
     const res = await ask<Governance | null>({ type: 'governance', slug: match.slug });
-    return res.ok && res.data !== null;
+    return res.ok && res.data != null; // also no tab when the answer carries no data at all
   },
   render: async ({ match, ask }, isDark) => {
     const res = await ask<Governance | null>({ type: 'governance', slug: match.slug });

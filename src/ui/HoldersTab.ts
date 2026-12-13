@@ -118,7 +118,7 @@ export const holdersTab: TabDef = {
   label: 'Holders',
   available: async ({ match, ask }) => {
     const res = await ask<Holders | null>({ type: 'holders', match });
-    return res.ok && res.data !== null;
+    return res.ok && res.data != null; // also no tab when the answer carries no data at all
   },
   render: async ({ match, ask }, isDark) => {
     const res = await ask<Holders | null>({ type: 'holders', match });
