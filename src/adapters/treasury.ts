@@ -72,6 +72,12 @@ export function toAllocation(body: AllocationBody): Treasury['allocation'] {
   return { total: body.totalValue, categories };
 }
 
+/** A breakdown 01Resolved has not published (400 or 404) is left out; any other failure throws, so the cache serves the last good answer. */
+const absentWhenMissing = (error: unknown): null => {
+  if (/^Error: 01Resolved (400|404) /.test(String(error))) return null;
+  throw error;
+};
+
 /** The treasury of an ownership coin, or null when 01Resolved shows no NAV for it. */
 export async function treasury(slug: string): Promise<Treasury | null> {
   // The NAV card is required; the breakdowns are extras that leave their block out when they cannot be read.
@@ -79,10 +85,10 @@ export async function treasury(slug: string): Promise<Treasury | null> {
     getJson<Envelope<OverviewBody>>('/api/dao/treasury/overview', { slug, entityType: 'DAO' }),
     getJson<Envelope<AllocationBody>>('/api/dao/list-asset-allocation-breakdown', { slug, entityType: 'DAO' })
       .then((body) => toAllocation(body.data))
-      .catch(() => null),
+      .catch(absentWhenMissing),
     getJson<Envelope<Runway>>('/api/dao/treasury/runway-breakdown', { slug })
       .then((body) => body.data ?? null)
-      .catch(() => null),
+      .catch(absentWhenMissing),
   ]);
   const nav = overview.data?.nav;
   if (!nav) return null;

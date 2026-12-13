@@ -168,6 +168,7 @@ describe('reading the treasury', () => {
     vi.stubGlobal('fetch', async (input: string | URL) => {
       const url = new URL(String(input));
       const body = routes[url.pathname];
+      if (typeof body === 'number') return new Response('error', { status: body });
       return body === undefined ? new Response('not found', { status: 404 }) : Response.json({ data: body });
     });
 
@@ -192,5 +193,14 @@ describe('reading the treasury', () => {
     expect(await treasury('umbra')).toBeNull();
     serve({});
     await expect(treasury('umbra')).rejects.toThrow('01Resolved 404');
+  });
+
+  it('fails on an outage instead of caching a missing breakdown, so the last good answer is kept', async () => {
+    serve({ '/api/dao/treasury/overview': { nav: '30875.55' }, '/api/dao/list-asset-allocation-breakdown': 503 });
+    await expect(treasury('umbra')).rejects.toThrow('01Resolved 503');
+    serve({ '/api/dao/treasury/overview': { nav: '30875.55' }, '/api/dao/treasury/runway-breakdown': 429 });
+    await expect(treasury('umbra')).rejects.toThrow('01Resolved 429');
+    serve({ '/api/dao/treasury/overview': { nav: '30875.55' }, '/api/dao/treasury/runway-breakdown': 400 });
+    expect(await treasury('umbra')).toMatchObject({ nav: '30875.55', runway: null });
   });
 });
