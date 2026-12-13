@@ -17,7 +17,7 @@ On the CoinGecko page of a coin 01Resolved covers:
 - A Governance tab: the latest 10 decision-market proposals with their dates, status or result, volume, trades and unique traders, the counts 01Resolved shows above its list, and a link to the rest. Metaplex and Raydium vote with their tokens instead, which 01Resolved shows only on its own site, so they have no Governance tab.
 - A Rights tab, for coins with a published 01Resolved rights record: the instrument, revenue policy and last review, what reaches holders, which rights exist and which do not, and who controls what, each row with its full statement and sources.
 
-Each section has a Snapshot button that saves it as a PNG.
+Each section appears only when 01Resolved publishes that data for the coin. Every chart and tab has a Snapshot button that saves it as a PNG.
 
 ![The Financials tab on Umbra's CoinGecko page](docs/screenshots/umbra-financials-tab.png)
 
@@ -33,7 +33,7 @@ Coverage follows 01Resolved: every ownership coin it covers that CoinGecko lists
 
 ## Install
 
-You need Node 20 or newer and pnpm.
+You need Node 22.12 or newer and pnpm.
 
 ```bash
 git clone <this repository>

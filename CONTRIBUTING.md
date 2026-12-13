@@ -1,6 +1,6 @@
 # Contributing
 
-You need Node 20 or newer and pnpm (`corepack enable`).
+You need Node 22.12 or newer and pnpm (`corepack enable`).
 
 ```bash
 pnpm install

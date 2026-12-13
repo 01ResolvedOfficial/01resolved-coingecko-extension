@@ -29,11 +29,11 @@ Text to paste into the Chrome Web Store developer dashboard. Upload `01resolved-
 > - A Governance tab: the latest proposals with their status, volume and traders.
 > - A Rights tab: what token holders are entitled to, from the project's published 01Resolved rights record.
 >
-> Each section has a Snapshot button that saves it as a PNG. The sections follow CoinGecko's light or dark theme.
+> Each section appears only when 01Resolved publishes that data for the coin. Every chart and tab has a Snapshot button that saves it as a PNG. The sections follow CoinGecko's light or dark theme.
 >
 > The figures are the ones www.01resolved.com publishes for the same coin, rounded the same way. Prices come from the CoinGecko API.
 >
-> On a coin 01Resolved does not cover, the extension adds nothing and sends no request to 01Resolved.
+> On a coin 01Resolved does not cover, the extension adds nothing. For a Solana coin it reads 01Resolved's public list of covered coins, at most once an hour and without saying which coin you are viewing.
 >
 > No account, no analytics, no tracking. The source code is public.
 
@@ -51,20 +51,20 @@ Text to paste into the Chrome Web Store developer dashboard. Upload `01resolved-
 
 **Single purpose:**
 
-> Shows 01Resolved's published fundamentals (treasury NAV, premium to NAV, runway, holders, operating metrics and monthly financials) on the CoinGecko pages of the coins 01Resolved covers.
+> Shows 01Resolved's published fundamentals (treasury NAV, premium to NAV, runway, holders, operating metrics, monthly financials, proposals and rights records) on the CoinGecko pages of the coins 01Resolved covers.
 
 **Permission justifications:**
 
-| Permission                          | Justification                                                                                                                              |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `storage`                           | Caches API responses for a few minutes to a day, so the extension stays within the public APIs' rate limits, and keeps the on/off setting. |
-| Host `https://www.coingecko.com/*`  | Adds the fundamentals sections to CoinGecko coin pages.                                                                                    |
-| Host `https://api.coingecko.com/*`  | Reads the coin list (to find a coin's Solana token address) and the coin's price history from the CoinGecko API.                           |
-| Host `https://www.01resolved.com/*` | Reads the coin's published fundamentals from 01Resolved, without cookies.                                                                  |
+| Permission                          | Justification                                                                                                                                                                             |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storage`                           | Caches API responses so the extension stays within the public APIs' rate limits (refreshed after 5 minutes to a day, deleted a day after a failed refresh), and keeps the on/off setting. |
+| Host `https://www.coingecko.com/*`  | Adds the fundamentals sections to CoinGecko coin pages.                                                                                                                                   |
+| Host `https://api.coingecko.com/*`  | Reads the coin list (to find a coin's Solana token address) and the coin's price history from the CoinGecko API.                                                                          |
+| Host `https://www.01resolved.com/*` | Reads the coin's published fundamentals from 01Resolved, without cookies.                                                                                                                 |
 
 **Remote code:** No, I am not using remote code. All scripts are in the package.
 
-**Data usage:** the extension collects none of the listed data types. Tick the three certifications (no selling, no use unrelated to the single purpose, no use for creditworthiness or lending).
+**Data usage:** tick **Website content** only: the extension reads the identifier of the coin on the open CoinGecko page (and, on the Holders tab, the wallet addresses 01Resolved itself returned) and sends them to 01Resolved and CoinGecko to fetch that coin's figures. Nothing else is collected: no personal data, no browsing history outside the coin page, no analytics. Tick the three certifications (no selling, no use unrelated to the single purpose, no use for creditworthiness or lending).
 
 **Privacy policy URL:** the `PRIVACY.md` file in the public repository.
 
