@@ -5,7 +5,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { fixtureKey } from '../src/adapters/fixture-key';
+import { holders } from '../src/adapters/holders';
 import { directory, financials, fundamentals, growth, navHistory, SITE } from '../src/adapters/resolved';
+import { rights } from '../src/adapters/rights';
 import type { NavRange } from '../src/adapters/types';
 
 const browser = process.env.CDP_URL
@@ -40,6 +42,8 @@ try {
     }
     await growth(match.slug).catch(() => null);
     await financials(match).catch((e) => console.warn(String(e)));
+    await holders(match).catch((e) => console.warn(String(e)));
+    await rights(match.slug).catch((e) => console.warn(String(e)));
   }
 } finally {
   await page.close();

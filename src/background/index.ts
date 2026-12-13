@@ -1,7 +1,9 @@
 // Every network call the extension makes runs here, behind a cache, so CoinGecko pages never wait on or break
 // because of 01Resolved or the CoinGecko API.
 import { priceHistory, solanaMints } from '../adapters/coingecko';
+import { holders } from '../adapters/holders';
 import { directory, financials, fundamentals, growth, navHistory } from '../adapters/resolved';
+import { rights } from '../adapters/rights';
 import type { Match, Request, Response } from '../adapters/types';
 import { cached, HOUR, MINUTE } from './cache';
 
@@ -39,6 +41,10 @@ async function handle(request: Request): Promise<unknown> {
       return cached(`o1r:growth:${request.slug}`, 10 * MINUTE, () => growth(request.slug));
     case 'financials':
       return cached(`o1r:financials:${request.match.slug}`, 10 * MINUTE, () => financials(request.match));
+    case 'holders':
+      return cached(`o1r:holders:${request.match.slug}`, 10 * MINUTE, () => holders(request.match));
+    case 'rights':
+      return cached(`o1r:rights:${request.slug}`, 10 * MINUTE, () => rights(request.slug));
   }
 }
 
