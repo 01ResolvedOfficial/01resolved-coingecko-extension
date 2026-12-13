@@ -12,7 +12,7 @@ export const projectUrl = (slug: string): string => `${SITE}/${encodeURIComponen
 /** Sent with every request so the site can tell the extension's traffic apart. */
 export const CLIENT_HEADER = { 'x-01r-client': 'coingecko-extension' };
 
-async function getJson<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+async function getJson<T>(path: string, params: Record<string, string> = {}, init: RequestInit = {}): Promise<T> {
   const url = new URL(path, SITE);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   if (__FIXTURES__) {
@@ -20,7 +20,7 @@ async function getJson<T>(path: string, params: Record<string, string> = {}): Pr
     if (!response.ok) throw new Error(`No fixture for ${url.pathname}${url.search}`);
     return (await response.json()) as T;
   }
-  const response = await fetch(url, { headers: { accept: 'application/json', ...CLIENT_HEADER } });
+  const response = await fetch(url, { ...init, headers: { accept: 'application/json', ...CLIENT_HEADER } });
   if (!response.ok) throw new Error(`01Resolved ${response.status} ${url.pathname}`);
   return (await response.json()) as T;
 }
@@ -131,9 +131,13 @@ interface NavChart {
   historical: { timestamp: string; navAs: string | null }[];
 }
 
-/** NAV per token over time. Signed-out visitors (the extension) get 1D, 1W, 1M and 3M; ALL needs an account. */
+/**
+ * NAV per token over time. Everyone gets 1D, 1W, 1M and 3M. ALL is served only to signed-in visitors, so that one
+ * request lets the browser attach the visitor's own 01Resolved sign-in, if any; every other request goes without it.
+ */
 export async function navHistory(slug: string, range: NavRange): Promise<Point[]> {
-  const body = await getJson<Envelope<NavChart>>('/api/dao/treasury/nav-as-chart', { slug, range });
+  const init: RequestInit = range === 'ALL' ? { credentials: 'include' } : { credentials: 'omit' };
+  const body = await getJson<Envelope<NavChart>>('/api/dao/treasury/nav-as-chart', { slug, range }, init);
   return (body.data.historical ?? [])
     .map((p) => ({ t: Date.parse(p.timestamp), v: p.navAs == null ? Number.NaN : Number(p.navAs) }))
     .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v))

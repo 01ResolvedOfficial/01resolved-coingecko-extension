@@ -71,7 +71,7 @@ pnpm check   # typecheck, lint, tests and build
 
 ## Limits
 
-- Price vs NAV goes back 3 months. CoinGecko's public API serves one year of prices, and 01Resolved shows NAV history further back only to signed-in visitors.
+- Price vs NAV goes back 3 months, or a year (YTD and 1Y) if you are signed in to www.01resolved.com in the same browser: 01Resolved shows NAV history further back only to signed-in visitors, and CoinGecko's public API serves one year of prices.
 - The sections attach to CoinGecko's page structure, checked on English pages. If CoinGecko changes it, the affected section stays hidden until the extension is updated; the page itself keeps working.
 
 ## License
