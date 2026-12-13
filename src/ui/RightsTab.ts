@@ -121,7 +121,7 @@ function rowEl(row: RightsRow, withStatus: boolean): HTMLElement {
     h(
       'div',
       { class: 'right-detail' },
-      row.status ? h('span', { class: 'badge', 'data-status': row.status }, STATUS_LABELS[row.status]) : null,
+      row.status ? h('span', { class: 'rights-badge', 'data-status': row.status }, STATUS_LABELS[row.status]) : null,
       row.sub ? h('div', {}, h('div', { class: 'right-detail-title' }, 'Full statement'), h('p', {}, row.sub)) : null,
       sources(row),
     ),

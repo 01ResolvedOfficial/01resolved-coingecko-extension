@@ -683,7 +683,7 @@ a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.badge {
+.rights-badge {
   justify-self: start;
   padding: 1px 8px;
   border: 1px solid;
@@ -700,7 +700,7 @@ a:hover {
 [data-status="none"] {
   --status: #7c8db5;
 }
-.badge {
+.rights-badge {
   color: var(--status);
 }
 .status-key span::before,
