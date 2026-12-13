@@ -81,6 +81,7 @@ export type Request =
   | { type: 'nav'; slug: string; range: NavRange }
   | { type: 'price'; cgId: string; days: string }
   | { type: 'growth'; slug: string }
-  | { type: 'financials'; match: Match };
+  | { type: 'financials'; match: Match }
+  | { type: 'governance'; slug: string };
 
 export type Response<T> = { ok: true; data: T } | { ok: false; error: string };

@@ -89,6 +89,9 @@ export function formatRunway(min: string | null | undefined, max: string | null 
   return `${floor(low)}–${ceil(high)} mo`;
 }
 
+/** A count as the site's proposal tables show it: `890`, `4.77K`, `1.50K`. Two decimals cut toward zero, as in formatUsd. */
+export const formatCompactCount = (value: number): string => formatUsd(String(value)).replace('$', '');
+
 /** Whole count with thousands separators: `6,454`. */
 export const formatCount = (value: number): string => commas(String(Math.round(value)));
 

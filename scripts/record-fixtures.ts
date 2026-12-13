@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { fixtureKey } from '../src/adapters/fixture-key';
+import { governance } from '../src/adapters/governance';
 import { directory, financials, fundamentals, growth, navHistory, SITE } from '../src/adapters/resolved';
 import type { NavRange } from '../src/adapters/types';
 
@@ -40,6 +41,7 @@ try {
     }
     await growth(match.slug).catch(() => null);
     await financials(match).catch((e) => console.warn(String(e)));
+    await governance(match.slug).catch((e) => console.warn(String(e)));
   }
 } finally {
   await page.close();

@@ -31,18 +31,18 @@ The content script reads the coin's CoinGecko id from the page (the `data-coin-a
 
 ## Requests and caching
 
-| Request                                                             | Cached for |
-| ------------------------------------------------------------------- | ---------- |
-| CoinGecko coin list                                                 | 24 hours   |
-| CoinGecko price history (per coin and range)                        | 5 minutes  |
-| 01Resolved directory                                                | 1 hour     |
-| 01Resolved fundamentals, NAV history, operating metrics, financials | 10 minutes |
+| Request                                                                        | Cached for |
+| ------------------------------------------------------------------------------ | ---------- |
+| CoinGecko coin list                                                            | 24 hours   |
+| CoinGecko price history (per coin and range)                                   | 5 minutes  |
+| 01Resolved directory                                                           | 1 hour     |
+| 01Resolved fundamentals, NAV history, operating metrics, financials, proposals | 10 minutes |
 
 Two callers asking for the same thing share one request. When a refresh fails (a rate limit or an outage), the last good answer is served instead, and a section with nothing to show stays hidden.
 
 ## Attaching to the page
 
-Each section lives in its own shadow root with its own stylesheet, so CoinGecko's CSS cannot change it and its CSS cannot leak out. The one exception is the Financials tab link, which copies the classes of CoinGecko's own tabs so it looks like one of them.
+Each section lives in its own shadow root with its own stylesheet, so CoinGecko's CSS cannot change it and its CSS cannot leak out. The one exception is the tab links (Financials, Governance), which copy the classes of CoinGecko's own tabs so they look like them.
 
 | Section               | Placed                                                                                                                 |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -50,6 +50,7 @@ Each section lives in its own shadow root with its own stylesheet, so CoinGecko'
 | Price vs NAV          | A button in the chart type row of `#gecko-coin-page-chart`; the chart card goes right after the chart                  |
 | Operating Performance | After the chart, or after Price vs NAV                                                                                 |
 | Financials            | A tab after `#tab-overview` in each tab bar; opening it hides the right column's blocks and shows the panel at its top |
+| Governance            | A tab after Financials (or Overview when there is no Financials tab), opened the same way                              |
 
 Every lookup can fail without harm: the section simply does not appear. CoinGecko loads each coin page as a full page, but the content script also watches the URL and the DOM. When the coin changes, it removes its sections and restores anything it hid before mounting again, and a section CoinGecko re-renders away is mounted again from the cache. Light or dark follows the `tw-dark` class CoinGecko puts on the page.
 

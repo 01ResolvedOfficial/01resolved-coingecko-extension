@@ -336,3 +336,49 @@ a:hover {
   background: var(--chip);
   white-space: nowrap;
 }
+
+/* Governance tab */
+:host {
+  --pending: #d97706;
+}
+:host([data-theme="dark"]) {
+  --pending: #fbbf24;
+}
+.pending {
+  color: var(--pending);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.proposals th:nth-child(-n + 3),
+.proposals td:nth-child(-n + 3) {
+  text-align: left;
+}
+/* Long titles are cut with an ellipsis; the full title is the link's tooltip. */
+.proposals td:first-child a {
+  display: block;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.more {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--up);
+}
