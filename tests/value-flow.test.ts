@@ -116,4 +116,8 @@ describe('the map', () => {
     const rights = toRights(RECORD);
     expect(rights && valueFlowMap({ sources: [], paths: rights.paths })).toBeNull();
   });
+
+  it('renders nothing, without throwing, for a record cached before the map existed', () => {
+    expect(valueFlowMap({})).toBeNull();
+  });
 });

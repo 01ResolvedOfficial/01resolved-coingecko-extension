@@ -121,10 +121,12 @@ const COLUMNS = ['Source', 'How It Moves', 'Lands In', 'Effect on the Token'];
 
 /** The How Value Flows map, drawn as on the coin's 01Resolved Rights tab. Null when the record has no paths. */
 export function valueFlowMap(record: {
-  sources: (FlowNode & { id: string })[];
-  paths: ValuePath[];
+  sources?: (FlowNode & { id: string })[];
+  paths?: ValuePath[];
 }): HTMLElement | null {
-  const paths = record.paths.filter((path) => record.sources.some((source) => source.id === path.sourceId));
+  // A record cached by an older version has neither field: draw no map until it is refreshed.
+  const sources = record.sources ?? [];
+  const paths = (record.paths ?? []).filter((path) => sources.some((source) => source.id === path.sourceId));
   if (!paths.length) return null;
   const seen = new Set<string>();
   const rows = paths.map((path) => {
@@ -132,7 +134,7 @@ export function valueFlowMap(record: {
     seen.add(path.sourceId);
     return pathRow(
       path,
-      record.sources.find((source) => source.id === path.sourceId),
+      sources.find((source) => source.id === path.sourceId),
       repeat,
     );
   });
