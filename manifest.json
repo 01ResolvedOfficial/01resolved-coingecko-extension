@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "01Resolved Token Fundamentals",
   "short_name": "01Resolved",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Treasury NAV, premium to NAV, runway, financials, holders, proposals and rights from 01Resolved on CoinGecko coin pages.",
   "icons": {
     "16": "icons/16.png",
