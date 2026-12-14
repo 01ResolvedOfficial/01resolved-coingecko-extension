@@ -5,6 +5,10 @@ import { coinIdFromPath } from '../src/content/anchors';
 
 const UMBRA = 'PRVT6TB7uss3FrUd2D9xs2zqDBsa3GbMJMwCQsgmeta';
 const ORE = 'oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp';
+const JUP = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN';
+
+// Whether 01Resolved's list of buyback tokens can be read.
+let trackedList = true;
 
 const store = new Map<string, unknown>();
 const calls: string[] = [];
@@ -36,6 +40,8 @@ vi.stubGlobal('fetch', async (input: string | URL) => {
       { id: 'bitcoin', platforms: {} },
       { id: 'umbra', platforms: { solana: UMBRA } },
       { id: 'ore', platforms: { solana: ORE } },
+      { id: 'jupiter-exchange-solana', platforms: { solana: JUP } },
+      { id: 'retired', platforms: { solana: 'Retired111' } },
       { id: 'some-solana-coin', platforms: { solana: 'Other111' } },
     ]);
   }
@@ -46,6 +52,21 @@ vi.stubGlobal('fetch', async (input: string | URL) => {
       ],
     });
   }
+  if (trackedList && url.includes('01resolved.com/api/tracked-assets')) {
+    return Response.json([
+      {
+        slug: 'jupiter',
+        chain: 'solana',
+        mint: JUP,
+        name: 'Jupiter',
+        symbol: 'JUP',
+        enabled: true,
+        imageUrl: 'https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489',
+      },
+      { slug: 'ore', chain: 'solana', mint: ORE, name: 'Ore', symbol: 'ORE', enabled: true, imageUrl: null },
+      { slug: 'retired', chain: 'solana', mint: 'Retired111', name: 'Retired', symbol: 'OLD', enabled: false },
+    ]);
+  }
   return new Response('not found', { status: 404 });
 });
 
@@ -55,6 +76,7 @@ describe('matching a CoinGecko coin to 01Resolved', () => {
   beforeEach(() => {
     store.clear();
     calls.length = 0;
+    trackedList = true;
   });
 
   it('matches by Solana mint', async () => {
@@ -68,8 +90,27 @@ describe('matching a CoinGecko coin to 01Resolved', () => {
     });
   });
 
-  it('matches a tracked asset outside the directory', async () => {
+  it('matches a buyback token from the list 01Resolved serves, with its icon', async () => {
+    expect(await match('jupiter-exchange-solana')).toEqual({
+      cgId: 'jupiter-exchange-solana',
+      slug: 'jupiter',
+      kind: 'tracked',
+      name: 'Jupiter',
+      symbol: 'JUP',
+      mint: JUP,
+      icon: 'https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489',
+    });
     expect((await match('ore'))?.kind).toBe('tracked');
+  });
+
+  it('leaves out a buyback token the site has switched off', async () => {
+    expect(await match('retired')).toBeNull();
+  });
+
+  it('falls back to the built-in buyback tokens when the list cannot be read', async () => {
+    trackedList = false;
+    expect((await match('ore'))?.kind).toBe('tracked');
+    expect(await match('jupiter-exchange-solana')).toBeNull();
   });
 
   it('never calls 01Resolved for a coin that is not on Solana', async () => {

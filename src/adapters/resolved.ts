@@ -1,8 +1,20 @@
 // Reads 01Resolved figures from the same public routes www.01resolved.com uses in the browser. Paths, parameters
 // and fields follow the website exactly; nothing here computes a figure the website does not.
 import { add, dec, toPlain } from '../ui/decimal';
+import { ICON_HOST } from './coingecko';
 import { fixtureKey } from './fixture-key';
-import type { Flow, Fundamentals, Growth, GrowthMetric, Match, MonthRow, NavRange, Observation, Point } from './types';
+import type {
+  Buyback,
+  Flow,
+  Fundamentals,
+  Growth,
+  GrowthMetric,
+  Match,
+  MonthRow,
+  NavRange,
+  Observation,
+  Point,
+} from './types';
 
 export const SITE = 'https://www.01resolved.com';
 
@@ -31,9 +43,9 @@ interface Envelope<T> {
 }
 
 /**
- * Coins without a claimable treasury that 01Resolved tracks outside the ownership coin directory. NAV, premium and
- * runway do not apply to them. shortcut: fixed list until 01Resolved serves a directory of tracked assets; read
- * it from the API then.
+ * Coins without a claimable treasury that 01Resolved tracks outside the ownership coin directory (its buyback
+ * tokens). NAV, premium and runway do not apply to them. The site's own list is read first; this one stands in
+ * only when that read fails.
  */
 export const TRACKED_ASSETS: Omit<Match, 'cgId'>[] = [
   { slug: 'ore', kind: 'tracked', name: 'ORE', symbol: 'ORE', mint: 'oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp' },
@@ -54,10 +66,25 @@ export const TRACKED_ASSETS: Omit<Match, 'cgId'>[] = [
 ];
 
 /** Projects whose revenue and expense figures 01Resolved publishes (its own coverage list). */
-const REVENUE_COVERAGE = new Set(['metadao', 'laso-finance', 'p2p-protocol', 'umbra', 'ore', 'metaplex', 'raydium']);
+const REVENUE_COVERAGE = new Set([
+  'metadao',
+  'laso-finance',
+  'p2p-protocol',
+  'umbra',
+  'ore',
+  'metaplex',
+  'raydium',
+  'jupiter',
+]);
 const EXPENSE_COVERAGE = new Set(['umbra']);
 
-export type DirectoryEntry = Omit<Match, 'cgId'> & { holders: number | null };
+/** What the directory says about a coin beyond its identity. */
+export interface Listing {
+  holders: number | null;
+  icoReturn?: string | null;
+}
+
+export type DirectoryEntry = Omit<Match, 'cgId'> & Listing;
 
 interface OwnershipCoinRow {
   organizationSlug: string;
@@ -66,11 +93,55 @@ interface OwnershipCoinRow {
   tokenName?: string;
   tokenSymbol?: string;
   holdersCount?: string | null;
+  tokenUrl?: string | null;
+  icoReturn?: string | null;
+}
+
+/** Only icons on CoinGecko's image CDN are kept, so showing one never contacts another host. */
+function onIconHost(url: string | null | undefined): boolean {
+  try {
+    return !!url && new URL(url).protocol === 'https:' && new URL(url).hostname === ICON_HOST;
+  } catch {
+    return false;
+  }
+}
+
+interface TrackedAssetRow {
+  slug?: string;
+  chain?: string;
+  mint?: string | null;
+  name?: string;
+  symbol?: string;
+  enabled?: boolean;
+  imageUrl?: string | null;
+}
+
+/** The buyback tokens the homepage's Buyback Tokens table lists: enabled, on Solana, with a mint. */
+export function toTrackedAssets(rows: TrackedAssetRow[]): Omit<Match, 'cgId'>[] {
+  return rows.flatMap((row) =>
+    row.enabled !== false && row.chain === 'solana' && row.mint && row.slug
+      ? [
+          {
+            slug: row.slug,
+            kind: 'tracked' as const,
+            name: row.name || row.slug,
+            symbol: row.symbol ?? '',
+            mint: row.mint,
+            ...(onIconHost(row.imageUrl) && { icon: row.imageUrl as string }),
+          },
+        ]
+      : [],
+  );
 }
 
 /** Every coin 01Resolved covers, keyed by Solana mint. */
 export async function directory(): Promise<Record<string, DirectoryEntry>> {
-  const body = await getJson<Envelope<OwnershipCoinRow[]>>('/api/ownership-coins');
+  const [body, tracked] = await Promise.all([
+    getJson<Envelope<OwnershipCoinRow[]>>('/api/ownership-coins'),
+    getJson<TrackedAssetRow[]>('/api/tracked-assets')
+      .then((rows) => (Array.isArray(rows) ? toTrackedAssets(rows) : TRACKED_ASSETS))
+      .catch(() => TRACKED_ASSETS),
+  ]);
   const out: Record<string, DirectoryEntry> = {};
   for (const row of body.data ?? []) {
     if (!row.baseMint || !row.organizationSlug) continue;
@@ -81,10 +152,12 @@ export async function directory(): Promise<Record<string, DirectoryEntry>> {
       name: row.title || row.tokenName || row.organizationSlug,
       symbol: row.tokenSymbol ?? '',
       mint: row.baseMint,
+      ...(onIconHost(row.tokenUrl) && { icon: row.tokenUrl as string }),
       holders: Number.isFinite(holders) ? holders : null,
+      icoReturn: row.icoReturn ?? null,
     };
   }
-  for (const asset of TRACKED_ASSETS) out[asset.mint] ??= { ...asset, holders: null };
+  for (const asset of tracked) out[asset.mint] ??= { ...asset, holders: null };
   return out;
 }
 
@@ -99,10 +172,53 @@ interface HoldersPage {
   meta: { totalItems?: number; holderView?: { totalHolders?: number } | null };
 }
 
-/** Sidebar figures. Holders is the count the 01Resolved Holders tab shows (every holding wallet). */
-export async function fundamentals(match: Match, directoryHolders: number | null): Promise<Fundamentals> {
+interface TrackedFinancials {
+  cashflow?: {
+    buybackYieldPct?: string | null;
+    supplyGrowthPct?: string | null;
+    netToHoldersPct?: string | null;
+    legs?: { treatment?: string; annualizedUsd?: string | null; setAside?: boolean }[] | null;
+  } | null;
+}
+
+/**
+ * The legs the Buyback Yield counts, added up: what was delivered to holders or bought and held, leaving out what
+ * the protocol sets aside. This is the homepage table's Buybacks (Annualized).
+ */
+export function buybacksAnnualized(
+  legs: NonNullable<NonNullable<TrackedFinancials['cashflow']>['legs']>,
+): string | null {
+  const counted = legs.filter(
+    (leg) => (leg.treatment === 'delivered' || leg.treatment === 'controlled') && !leg.setAside && leg.annualizedUsd,
+  );
+  if (!counted.length) return null;
+  return toPlain(counted.reduce((total, leg) => add(total, dec(leg.annualizedUsd as string)), dec('0')));
+}
+
+/**
+ * A buyback token's headline figures, as the homepage's Buyback Tokens table shows them: the same route and the
+ * same three months.
+ */
+async function buyback(slug: string): Promise<Buyback | null> {
+  const body = await getJson<TrackedFinancials>(`/api/tracked-assets/${encodeURIComponent(slug)}/financials`, {
+    range: '3M',
+  }).catch(() => null);
+  if (!body?.cashflow) return null;
+  return {
+    yieldPct: body.cashflow.buybackYieldPct ?? null,
+    supplyGrowthPct: body.cashflow.supplyGrowthPct ?? null,
+    netToHoldersPct: body.cashflow.netToHoldersPct ?? null,
+    buybacksAnnualizedUsd: buybacksAnnualized(body.cashflow.legs ?? []),
+  };
+}
+
+/**
+ * Sidebar and popup figures. Holders is the count the 01Resolved Holders tab shows (every holding wallet); the ICO
+ * return is the directory's own.
+ */
+export async function fundamentals(match: Match, listing: Listing | null): Promise<Fundamentals> {
   const holders = async () => {
-    if (directoryHolders !== null) return directoryHolders;
+    if (listing && listing.holders !== null) return listing.holders;
     const page = await getJson<HoldersPage>('/api/project-overview/token-holders', {
       baseMint: match.mint,
       page: '1',
@@ -112,11 +228,18 @@ export async function fundamentals(match: Match, directoryHolders: number | null
     return page.meta.holderView?.totalHolders ?? page.meta.totalItems ?? null;
   };
   if (match.kind === 'tracked') {
-    return { navUsd: null, navPerToken: null, premiumPct: null, runwayMonths: null, holders: await holders() };
+    const [count, flows] = await Promise.all([holders(), buyback(match.slug)]);
+    return { navUsd: null, navPerToken: null, premiumPct: null, runwayMonths: null, holders: count, buyback: flows };
   }
-  const [treasury, count] = await Promise.all([
+  const [treasury, count, allowance] = await Promise.all([
     getJson<Envelope<TreasuryOverview>>('/api/dao/treasury/overview', { slug: match.slug, entityType: 'DAO' }),
     holders(),
+    // The Treasury tab's Monthly allowance; a coin without a runway snapshot has none.
+    getJson<Envelope<{ monthlySpendLimitUsd?: string | null } | null>>('/api/dao/treasury/runway-breakdown', {
+      slug: match.slug,
+    })
+      .then((body) => body.data?.monthlySpendLimitUsd ?? null)
+      .catch(() => null),
   ]);
   const t = treasury.data;
   return {
@@ -125,6 +248,8 @@ export async function fundamentals(match: Match, directoryHolders: number | null
     premiumPct: t.spotPremiumDiscountToNav ?? null,
     runwayMonths: t.monthsOfRunway ?? null,
     holders: count,
+    monthlyAllowanceUsd: allowance,
+    icoReturnPct: listing?.icoReturn ?? null,
   };
 }
 
@@ -177,6 +302,12 @@ const PROJECT_METRIC_LABELS: Record<string, Record<string, string>> = {
     protocol_volume_usd: 'Trading volume',
     daily_active_users: 'Active traders',
     new_users: 'New traders',
+  },
+  jupiter: {
+    protocol_volume_usd: 'Swap Volume',
+    perps_volume_usd: 'Perps Volume',
+    value_held_usd: 'Net Deposits',
+    staked_tokens_usd: 'Staked JUP',
   },
   raydium: {
     protocol_volume_usd: 'Swap Volume',

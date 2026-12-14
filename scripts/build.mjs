@@ -36,6 +36,7 @@ if (fixtures) {
 writeFileSync('dist/manifest.json', `${JSON.stringify(manifest, null, 2)}\n`);
 cpSync('src/popup/popup.html', 'dist/popup.html');
 cpSync('public/icons', 'dist/icons', { recursive: true });
+cpSync('public/fonts', 'dist/fonts', { recursive: true });
 
 if (zip) {
   const name = `01resolved-coingecko-extension-${manifest.version}.zip`;

@@ -1,6 +1,6 @@
 # Architecture
 
-The extension has three parts. A content script runs on www.coingecko.com and draws the sections. A background service worker makes every network request and caches the answers. The toolbar popup shows the coin's status and the on/off switch.
+The extension has three parts. A content script runs on www.coingecko.com and draws the sections. A background service worker makes every network request and caches the answers. The toolbar popup shows the coin with its headline figures, a link to its 01Resolved page and the on/off switch.
 
 ```text
 coingecko.com coin page                 service worker                      network
@@ -28,7 +28,7 @@ coingecko.com coin page                 service worker                      netw
 
 ## Matching a coin
 
-The content script reads the coin's CoinGecko id from the page (the `data-coin-api-symbol` attribute, or the URL). The service worker looks the id up in CoinGecko's coin list, fetched once a day, to get the coin's Solana mint. A coin with no Solana mint stops there, so Bitcoin and other coins never cause a request to 01Resolved. A Solana mint is then looked up in the 01Resolved directory (cached for an hour). Only an exact mint match counts.
+The content script reads the coin's CoinGecko id from the page (the `data-coin-api-symbol` attribute, or the URL). The service worker looks the id up in CoinGecko's coin list, fetched once a day, to get the coin's Solana mint. A coin with no Solana mint stops there, so Bitcoin and other coins never cause a request to 01Resolved. A Solana mint is then looked up in the 01Resolved directory (cached for an hour): its ownership coins and its list of buyback tokens. Only an exact mint match counts.
 
 ## Requests and caching
 

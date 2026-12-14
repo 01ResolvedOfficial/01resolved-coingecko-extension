@@ -213,7 +213,7 @@ function panel(match: Match, data: Treasury, isDark: () => boolean, icons: Map<s
         ),
       ),
     ),
-    h('div', { class: 'card-label' }, 'Treasury NAV'),
+    h('div', { class: 'card-label' }, 'Treasury Value'),
     h(
       'div',
       { class: 'card-value' },
