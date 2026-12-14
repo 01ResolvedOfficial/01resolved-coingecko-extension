@@ -24,10 +24,10 @@ Text to paste into the Chrome Web Store developer dashboard. Upload `01resolved-
 > - Price vs NAV: the CoinGecko price plotted against 01Resolved's NAV per token.
 > - Operating Performance: the project's daily metrics with their 30-day change and a sparkline.
 > - A Financials tab: monthly revenue and expenses, with a statement table by category.
-> - A Treasury tab: what the treasury holds, by category and token, and the inputs behind the runway.
+> - A Treasury tab: what the treasury holds, by category and token with each token's icon, and the inputs behind the runway.
 > - A Holders tab: the ten largest holders with their share, amount and value, and the names 01Resolved shows for known wallets.
 > - A Governance tab: the latest proposals with their status, volume and traders.
-> - A Rights tab: what token holders are entitled to, from the project's published 01Resolved rights record.
+> - A Rights tab: what token holders are entitled to and how value flows to them, from the project's published 01Resolved rights record.
 >
 > Each section appears only when 01Resolved publishes that data for the coin. Every chart and tab has a Snapshot button that saves it as a PNG. The sections follow CoinGecko's light or dark theme.
 >
