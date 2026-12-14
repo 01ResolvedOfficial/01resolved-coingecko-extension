@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { coinIcon } from '../src/adapters/coingecko';
 import { fixtureKey } from '../src/adapters/fixture-key';
 import { metricLabel, toMonths, yesterdayUtc } from '../src/adapters/resolved';
 import { coinIdFromPath } from '../src/content/anchors';
@@ -44,6 +45,14 @@ vi.stubGlobal('fetch', async (input: string | URL) => {
       { id: 'retired', platforms: { solana: 'Retired111' } },
       { id: 'some-solana-coin', platforms: { solana: 'Other111' } },
     ]);
+  }
+  if (url.includes('api.coingecko.com/api/v3/coins/umbra?')) {
+    return Response.json({
+      image: { large: 'https://coin-images.coingecko.com/coins/images/69818/large/UMBRA-200.png' },
+    });
+  }
+  if (url.includes('api.coingecko.com/api/v3/coins/elsewhere?')) {
+    return Response.json({ image: { large: 'https://example.com/icon.png' } });
   }
   if (url.includes('01resolved.com/api/ownership-coins')) {
     return Response.json({
@@ -128,6 +137,13 @@ describe('matching a CoinGecko coin to 01Resolved', () => {
     await match('umbra');
     expect(calls.filter((u) => u.includes('coins/list'))).toHaveLength(1);
   });
+});
+
+describe("a coin's own icon from CoinGecko", () => {
+  it('is the icon on the CoinGecko image CDN', async () =>
+    expect(await coinIcon('umbra')).toBe('https://coin-images.coingecko.com/coins/images/69818/large/UMBRA-200.png'));
+
+  it('is null for an icon on any other host', async () => expect(await coinIcon('elsewhere')).toBeNull());
 });
 
 describe('coin page paths', () => {

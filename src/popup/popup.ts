@@ -103,10 +103,12 @@ async function render(): Promise<void> {
     );
   }
   // The same cached answer the page's Fundamentals block uses; the coin still shows when it cannot be read.
-  const figures = (await chrome.runtime
-    .sendMessage({ type: 'fundamentals', match: res.data })
-    .catch(() => null)) as Response<Fundamentals> | null;
-  coin(res.data, figures?.ok ? figures.data : null);
+  // The icon comes from CoinGecko itself when 01Resolved's is on another host, so every coin shows its own.
+  const [figures, icon] = (await Promise.all([
+    chrome.runtime.sendMessage({ type: 'fundamentals', match: res.data }).catch(() => null),
+    res.data.icon ? null : chrome.runtime.sendMessage({ type: 'coinIcon', cgId }).catch(() => null),
+  ])) as [Response<Fundamentals> | null, Response<string | null> | null];
+  coin(icon?.ok && icon.data ? { ...res.data, icon: icon.data } : res.data, figures?.ok ? figures.data : null);
 }
 
 enabled.addEventListener('change', () => void chrome.storage.local.set({ enabled: enabled.checked }));

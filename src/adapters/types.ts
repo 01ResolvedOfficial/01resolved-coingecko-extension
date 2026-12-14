@@ -7,7 +7,7 @@ export interface Match {
   name: string;
   symbol: string;
   mint: string;
-  /** The coin's icon on CoinGecko's image CDN, when the directory has one. */
+  /** The coin's icon on CoinGecko's image CDN, when the directory has one. The popup asks CoinGecko otherwise. */
   icon?: string;
 }
 
@@ -214,6 +214,7 @@ export type Request =
   | { type: 'treasury'; slug: string }
   | { type: 'holders'; match: Match }
   | { type: 'rights'; slug: string }
-  | { type: 'icon'; url: string };
+  | { type: 'icon'; url: string }
+  | { type: 'coinIcon'; cgId: string };
 
 export type Response<T> = { ok: true; data: T } | { ok: false; error: string };
