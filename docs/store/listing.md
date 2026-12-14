@@ -63,6 +63,7 @@ Text to paste into the Chrome Web Store developer dashboard. Upload `01resolved-
 | Host `https://www.coingecko.com/*`  | Adds the fundamentals sections to CoinGecko coin pages.                                                                                                                                                       |
 | Host `https://api.coingecko.com/*`  | Reads the coin list (to find a coin's Solana token address) and the coin's price history from the CoinGecko API.                                                                                              |
 | Host `https://www.01resolved.com/*` | Reads the coin's published fundamentals from 01Resolved, without cookies.                                                                                                                                     |
+| Host `https://coin-images.coingecko.com/*` and `https://solana.com/*` | Fetches token icons so they can be cached and embedded in the Treasury breakdown and its Snapshot image. Both are hosts CoinGecko pages already load images from. |
 
 **Remote code:** No, I am not using remote code. All scripts are in the package.
 

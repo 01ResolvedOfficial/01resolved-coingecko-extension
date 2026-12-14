@@ -707,3 +707,231 @@ a:hover {
 .right[data-status] summary::before {
   background: var(--status);
 }
+
+/* Token icons in the Treasury breakdown, as the site shows them. */
+.token-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.alloc-token > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+/* How Value Flows map. */
+:host {
+  --flow-line: #546bf5;
+  --flow-holders: #31ba7c;
+  --flow-outside: #94a3b8;
+  --flow-boundary: #d97706;
+}
+:host([data-theme="dark"]) {
+  --flow-outside: #64748b;
+  --flow-boundary: #fbbf24;
+}
+.flow {
+  margin: 4px 0 20px;
+  overflow-x: auto;
+}
+.flow-head,
+.flow-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 28px;
+  min-width: 620px;
+}
+.flow-head {
+  padding-bottom: 8px;
+}
+.flow-col-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+.flow-row {
+  align-items: center;
+  padding: 7px 0;
+}
+.flow-row[data-planned] .flow-tile {
+  border-style: dashed;
+}
+.flow-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+.flow-tile {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 18px;
+  background: var(--raised);
+  max-width: 100%;
+}
+.flow-tile strong {
+  font-weight: 600;
+}
+.flow-tile .muted {
+  font-size: 12px;
+}
+.flow-tile-icon {
+  color: var(--muted);
+  display: inline-flex;
+}
+.flow-tile[data-tone="holders"] {
+  border-color: var(--flow-holders);
+}
+.flow-tile[data-tone="holders"] .flow-tile-icon {
+  color: var(--flow-holders);
+}
+.flow-tile[data-tone="outside"] {
+  border-color: var(--flow-outside);
+}
+.flow-tile[data-tone="boundary"] {
+  border-color: var(--flow-boundary);
+}
+.flow-tile[data-tone="boundary"] .flow-tile-icon {
+  color: var(--flow-boundary);
+}
+/* The arrows stretch across the column gaps, so the line runs tile to tile. */
+.flow-moves {
+  flex-direction: row;
+  align-items: center;
+  margin: 0 -28px;
+  gap: 0;
+}
+.flow-lands {
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  margin-right: -28px;
+}
+.flow-arrow {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  min-width: 30px;
+  background: var(--flow-line);
+}
+.flow-arrow[data-tone="holders"] {
+  background: var(--flow-holders);
+}
+.flow-arrow-short {
+  flex: 1;
+  min-width: 0;
+}
+.flow-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+.flow-basis {
+  font-weight: 400;
+  color: var(--muted);
+}
+.flow-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.flow-dot[data-group="enforced"],
+.flow-pill[data-group="enforced"] .flow-dot {
+  background: var(--flow-holders);
+}
+.flow-dot[data-group="team"],
+.flow-pill[data-group="team"] .flow-dot {
+  background: var(--flow-boundary);
+}
+.flow-dot[data-group="unknown"],
+.flow-pill[data-group="unknown"] .flow-dot {
+  background: var(--flow-outside);
+}
+.flow-remit {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #546bf5;
+  color: #fff;
+  border: 1.5px solid var(--raised);
+}
+.flow-remit[data-documented="false"] {
+  background: var(--flow-boundary);
+}
+.flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 12px;
+  padding-top: 10px;
+  min-width: 620px;
+}
+.flow-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.flow-key-line {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  background: var(--flow-line);
+}
+.flow-key-line[data-tone="holders"] {
+  background: var(--flow-holders);
+}
+.flow-remit-key {
+  color: #546bf5;
+}
+/* The map's cells keep their own width inside the grid columns. */
+.flow-moves .flow-tile,
+.flow-lands .flow-tile {
+  flex: 1;
+}
+
+/* Tooltip rows carry the series colour. */
+.tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tip-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

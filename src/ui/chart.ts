@@ -27,6 +27,7 @@ export interface LineChartOptions {
 }
 
 const DEFAULT_WIDTH = 800;
+let chartId = 0;
 
 /** Round tick values covering [min, max]. */
 export function niceTicks(min: number, max: number, count = 5): number[] {
@@ -94,13 +95,35 @@ export function lineChart(o: LineChartOptions): HTMLElement {
     const anchor = i === 0 ? 'start' : i === labels - 1 ? 'end' : 'middle';
     svg.append(s('text', { class: 'axis', x: x(t), y: o.height - 4, 'text-anchor': anchor }, o.xFormat(t)));
   }
-  for (const series of o.series) {
-    if (series.points.length < 2) continue;
+  const gid = `g${++chartId}`;
+  o.series.forEach((series, si) => {
+    if (series.points.length < 2) return;
     const d = series.points.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`).join('');
-    svg.append(
-      s('path', { d, fill: 'none', style: `stroke:${series.color}`, 'stroke-width': 1.6, 'stroke-linejoin': 'round' }),
+    // A soft fill under the line, as the site's area charts shade theirs.
+    const gradient = s(
+      'linearGradient',
+      { id: `${gid}-${si}`, x1: 0, y1: 0, x2: 0, y2: 1 },
+      s('stop', { offset: '0%', style: `stop-color:${series.color};stop-opacity:0.16` }),
+      s('stop', { offset: '100%', style: `stop-color:${series.color};stop-opacity:0` }),
     );
-  }
+    const bottom = pad.top + plotH;
+    svg.append(
+      s('defs', {}, gradient),
+      s('path', {
+        d: `${d}L${x(series.points[series.points.length - 1]!.t).toFixed(1)} ${bottom}L${x(series.points[0]!.t).toFixed(1)} ${bottom}Z`,
+        style: `fill:url(#${gid}-${si})`,
+        stroke: 'none',
+      }),
+      s('path', {
+        d,
+        fill: 'none',
+        style: `stroke:${series.color}`,
+        'stroke-width': 2,
+        'stroke-linejoin': 'round',
+        'stroke-linecap': 'round',
+      }),
+    );
+  });
 
   const cursor = s('line', { class: 'grid', y1: pad.top, y2: pad.top + plotH, visibility: 'hidden' });
   const dots = o.series.map((series) => s('circle', { r: 3.5, style: `fill:${series.color}`, visibility: 'hidden' }));
@@ -130,7 +153,12 @@ export function lineChart(o: LineChartOptions): HTMLElement {
     cursor.setAttribute('x1', String(x(shownT)));
     cursor.setAttribute('x2', String(x(shownT)));
     cursor.setAttribute('visibility', 'visible');
-    tip.replaceChildren(h('div', { class: 'muted' }, tipFormat(shownT)), ...rows.map((r) => h('div', {}, r)));
+    tip.replaceChildren(
+      h('div', { class: 'muted' }, tipFormat(shownT)),
+      ...rows.map((r, i) =>
+        h('div', { class: 'tip-row' }, h('i', { class: 'tip-dot', style: `background:${o.series[i]?.color}` }), r),
+      ),
+    );
     tip.hidden = false;
     const left = ((x(shownT) / WIDTH) * box.width) | 0;
     tip.style.left = `${Math.min(left + 12, box.width - tip.offsetWidth)}px`;
@@ -182,12 +210,18 @@ export function barChart(o: {
     const cx = pad.left + slot * (i + 0.5);
     const top = Math.min(y(bar.value), y(0));
     const height = Math.max(Math.abs(y(bar.value) - y(0)), bar.value ? 1 : 0);
+    const r = Math.min(4, barW / 2, height / 2);
+    // Rounded top corners (or bottom, for a negative bar), as the site's bars have.
+    const up = bar.value >= 0;
+    const d = !r
+      ? ''
+      : up
+        ? `M${cx - barW / 2} ${top + height}V${top + r}Q${cx - barW / 2} ${top} ${cx - barW / 2 + r} ${top}H${cx + barW / 2 - r}Q${cx + barW / 2} ${top} ${cx + barW / 2} ${top + r}V${top + height}Z`
+        : `M${cx - barW / 2} ${top}V${top + height - r}Q${cx - barW / 2} ${top + height} ${cx - barW / 2 + r} ${top + height}H${cx + barW / 2 - r}Q${cx + barW / 2} ${top + height} ${cx + barW / 2} ${top + height - r}V${top}Z`;
     svg.append(
-      s(
-        'rect',
-        { x: cx - barW / 2, y: top, width: barW, height, rx: 2, style: `fill:${o.color}` },
-        s('title', {}, `${bar.label}: ${o.yFormat(bar.value, 0)}`),
-      ),
+      height
+        ? s('path', { d, style: `fill:${o.color}` }, s('title', {}, `${bar.label}: ${o.yFormat(bar.value, 0)}`))
+        : s('g', {}),
       s('text', { class: 'axis', x: cx, y: o.height - 4, 'text-anchor': 'middle' }, bar.label),
     );
   });

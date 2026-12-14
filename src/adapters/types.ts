@@ -120,6 +120,45 @@ export interface RightsRow {
   status?: RightStatus;
 }
 
+/** One node of the value flow map: a revenue source, or the account value lands in. */
+export interface FlowNode {
+  title: string;
+  subtitle: string;
+  detail: string;
+}
+
+/** The effect of a value path, as the site names them. */
+export type EffectKind =
+  | 'Held by treasury'
+  | 'Bought on market'
+  | 'Burned'
+  | 'Distributed to holders'
+  | 'Outside the treasury'
+  | 'Other';
+
+/** How the rule that moves value is set. */
+export type FlowBasis = 'contract' | 'governance' | 'policy' | 'discretion' | 'unknown';
+
+/** One path revenue takes from where it is earned to what it means for holders. */
+export interface ValuePath {
+  id: string;
+  sourceId: string;
+  /** The rule on the first arrow, out of the source. */
+  rule: string;
+  basis: FlowBasis;
+  ruleDetail: string;
+  /** Accounts the money passes through; each carries the rule on its own way out. */
+  via: (FlowNode & { rule: string; basis: FlowBasis; ruleDetail: string })[];
+  destination: FlowNode;
+  effect: FlowNode;
+  effectKind: EffectKind;
+  state: 'reported' | 'planned';
+  /** The remittance step (moving what arrived into the DAO), when the path has one. */
+  remittance: { policy: string; cadence: string; amount: string; seen: boolean } | null;
+  evidence: string;
+  evidenceUrl: string;
+}
+
 /** A coin's published rights record: what its holders get and who controls what. */
 export interface Rights {
   headline: string;
@@ -130,6 +169,9 @@ export interface Rights {
   /** Review days (`YYYY-MM-DD`) of the rights and of the value paths. */
   ownReviewed: string | null;
   vpReviewed: string | null;
+  /** The value flow map: where revenue is earned, and what reaching its destination means for holders. */
+  sources: (FlowNode & { id: string })[];
+  paths: ValuePath[];
 }
 
 /** Messages the content script and popup send to the service worker. */
@@ -143,6 +185,7 @@ export type Request =
   | { type: 'governance'; slug: string }
   | { type: 'treasury'; slug: string }
   | { type: 'holders'; match: Match }
-  | { type: 'rights'; slug: string };
+  | { type: 'rights'; slug: string }
+  | { type: 'icon'; url: string };
 
 export type Response<T> = { ok: true; data: T } | { ok: false; error: string };

@@ -56,7 +56,33 @@ async function handle(request: Request): Promise<unknown> {
       return cached(`o1r:holders:${request.match.slug}`, 10 * MINUTE, () => holders(request.match));
     case 'rights':
       return cached(`o1r:rights:${request.slug}`, 10 * MINUTE, () => rights(request.slug));
+    case 'icon':
+      return cached(`o1r:icon:${request.url}`, 7 * 24 * HOUR, () => icon(request.url));
   }
+}
+
+/**
+ * A token icon as a data URL, so it renders inside Snapshot PNGs and touches no host the page does not already
+ * use. Hosts outside the extension's permissions answer null; the page then loads the image directly, as the
+ * 01Resolved site does.
+ */
+export async function icon(url: string): Promise<string | null> {
+  let target: URL;
+  try {
+    target = new URL(url);
+  } catch {
+    return null;
+  }
+  if (target.protocol !== 'https:') return null;
+  const response = await fetch(target, { credentials: 'omit' }).catch(() => null);
+  const type = response?.headers.get('content-type')?.split(';').shift()?.trim().toLowerCase() ?? '';
+  if (!response?.ok || !type.startsWith('image/')) return null;
+  const bytes = await response.arrayBuffer().catch(() => null);
+  if (!bytes || bytes.byteLength > 256 * 1024) return null;
+  let binary = '';
+  const view = new Uint8Array(bytes);
+  for (let i = 0; i < view.length; i += 8192) binary += String.fromCharCode(...view.subarray(i, i + 8192));
+  return `data:${type};base64,${btoa(binary)}`;
 }
 
 chrome.runtime.onMessage.addListener((request: Request, _sender, sendResponse: (r: Response<unknown>) => void) => {

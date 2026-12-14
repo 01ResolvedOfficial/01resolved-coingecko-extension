@@ -5,14 +5,15 @@ import type { Context, Mounted } from '../content/index';
 import { shadowHost } from '../content/mount';
 import { h } from './dom';
 import { formatCount, formatPremium, formatRunway, formatTokenPrice, formatUsd } from './format';
+import { wordmark } from './icons';
 
 /** The "Data by 01RESOLVED" link every section carries, opening the coin's 01Resolved page. */
 export function brandLink(slug: string): HTMLAnchorElement {
   return h(
     'a',
     { class: 'brand', href: projectUrl(slug), target: '_blank', rel: 'noopener', title: 'Open on 01Resolved' },
-    'Data by',
-    h('b', {}, '01RESOLVED'),
+    'Data by ',
+    wordmark(11),
   );
 }
 
