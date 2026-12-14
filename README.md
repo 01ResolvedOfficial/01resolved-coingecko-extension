@@ -15,7 +15,7 @@ On the CoinGecko page of a coin 01Resolved covers:
 - A Treasury tab for ownership coins: treasury NAV, the treasury split by category (main wallets, LP positions, custodial accounts) and by token with each one's value and share, and the inputs behind the runway range (treasury outside the native token, LP value, the monthly allowance and how much of it is drawn).
 - A Holders tab: the holder count, Top 10 Wallets and Adjusted Supply, and the ten largest holders with their share, amount, value and the names 01Resolved shows for known wallets.
 - A Governance tab: the latest 10 decision-market proposals with their dates, status or result, volume, trades and unique traders, the counts 01Resolved shows above its list, and a link to the rest. Metaplex and Raydium vote with their tokens instead, which 01Resolved shows only on its own site, so they have no Governance tab.
-- A Rights tab, for coins with a published 01Resolved rights record: the instrument, revenue policy and last review, what reaches holders, which rights exist and which do not, and who controls what, each row with its full statement and sources.
+- A Rights tab, for coins with a published 01Resolved rights record: the instrument, revenue policy and last review, what reaches holders, the How Value Flows map, which rights exist and which do not, and who controls what, each row with its full statement and sources.
 
 Each section appears only when 01Resolved publishes that data for the coin. Every chart and tab has a Snapshot button that saves it as a PNG.
 

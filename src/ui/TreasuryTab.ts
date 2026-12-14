@@ -83,7 +83,16 @@ const rows = (items: [string, string][]) =>
     ...items.map(([label, value]) => h('div', { class: 'row' }, h('dt', {}, label), h('dd', {}, value))),
   );
 
-function categoryCard(category: AllocationCategory, total: string): HTMLElement {
+const FALLBACK_ICON = () => chrome.runtime.getURL('icons/token-fallback.webp');
+
+/** A token's icon: the service worker's cached data URL when it could fetch the host, else the direct URL. */
+function tokenIcon(img: HTMLImageElement): void {
+  img.addEventListener('error', () => {
+    if (img.src !== FALLBACK_ICON()) img.src = FALLBACK_ICON();
+  });
+}
+
+function categoryCard(category: AllocationCategory, total: string, icons: Map<string, string | null>): HTMLElement {
   const accounts = `(${category.accountCount} ${category.accountCount === 1 ? 'account' : 'accounts'})`;
   return h(
     'div',
@@ -107,7 +116,23 @@ function categoryCard(category: AllocationCategory, total: string): HTMLElement 
             h(
               'div',
               { class: 'alloc-token' },
-              h('span', {}, formatAmount(token.amount), h('span', { class: 'muted' }, ` ${token.symbol}`)),
+              h(
+                'span',
+                {},
+                (() => {
+                  const img = h('img', {
+                    class: 'token-icon',
+                    src: (token.url && icons.get(token.url)) || token.url || FALLBACK_ICON(),
+                    alt: '',
+                    referrerpolicy: 'no-referrer',
+                    loading: 'lazy',
+                  });
+                  tokenIcon(img);
+                  return img;
+                })(),
+                formatAmount(token.amount),
+                h('span', { class: 'muted' }, ` ${token.symbol}`),
+              ),
               h(
                 'span',
                 {},
@@ -121,7 +146,10 @@ function categoryCard(category: AllocationCategory, total: string): HTMLElement 
   );
 }
 
-function allocationBlock({ total, categories }: NonNullable<Treasury['allocation']>): HTMLElement {
+function allocationBlock(
+  { total, categories }: NonNullable<Treasury['allocation']>,
+  icons: Map<string, string | null>,
+): HTMLElement {
   const parts = categories.map((category, i) => ({
     category,
     color: CATEGORY_COLORS[category.name] ?? OTHER_COLORS[i % OTHER_COLORS.length],
@@ -145,7 +173,7 @@ function allocationBlock({ total, categories }: NonNullable<Treasury['allocation
       { class: 'alloc-legend' },
       ...parts.map((p) => h('span', {}, h('i', { style: `background:${p.color}` }), p.label)),
     ),
-    h('div', { class: 'alloc-cards' }, ...parts.map((p) => categoryCard(p.category, total))),
+    h('div', { class: 'alloc-cards' }, ...parts.map((p) => categoryCard(p.category, total, icons))),
   );
 }
 
@@ -164,7 +192,7 @@ function runwayBlock(runway: Runway, allowance: Allowance | null): HTMLElement {
   );
 }
 
-function panel(match: Match, data: Treasury, isDark: () => boolean): HTMLElement {
+function panel(match: Match, data: Treasury, isDark: () => boolean, icons: Map<string, string | null>): HTMLElement {
   const section = h('section', { class: 'section', 'aria-label': `${match.name} treasury from 01Resolved` });
   const snapshotAt = data.runway?.snapshotAt ? snapshotUtc(data.runway.snapshotAt) : '';
   section.append(
@@ -192,7 +220,7 @@ function panel(match: Match, data: Treasury, isDark: () => boolean): HTMLElement
       h('strong', {}, formatUsd(data.nav, 'half-up', true)),
       snapshotAt ? h('span', { class: 'muted' }, `Snapshot ${snapshotAt}`) : null,
     ),
-    data.allocation ? allocationBlock(data.allocation) : '',
+    data.allocation ? allocationBlock(data.allocation, icons) : '',
     data.runway ? runwayBlock(data.runway, data.allowance) : '',
     h(
       'div',
@@ -215,6 +243,20 @@ export const treasuryTab: TabDef = {
   },
   render: async ({ match, ask }, isDark) => {
     const res = await ask<Treasury | null>({ type: 'treasury', slug: match.slug });
-    return res.ok && res.data && (res.data.allocation || res.data.runway) ? panel(match, res.data, isDark) : null;
+    if (!res.ok || !res.data || !(res.data.allocation || res.data.runway)) return null;
+    // Icons load in parallel before the panel is drawn; a host the extension cannot reach answers null and the
+    // image falls back to the direct URL in the page.
+    const urls = [
+      ...new Set((res.data.allocation?.categories ?? []).flatMap((c) => c.tokens.map((t) => t.url).filter(Boolean))),
+    ] as string[];
+    const icons = new Map(
+      await Promise.all(
+        urls.map(async (url) => {
+          const iconRes = await ask<string | null>({ type: 'icon', url }).catch(() => null);
+          return [url, iconRes?.ok ? iconRes.data : null] as const;
+        }),
+      ),
+    );
+    return panel(match, res.data, isDark, icons);
   },
 };

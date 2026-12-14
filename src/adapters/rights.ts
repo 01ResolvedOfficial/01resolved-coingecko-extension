@@ -1,6 +1,6 @@
 // The Rights tab: a coin's published rights record, read from the public route the 01Resolved Rights tab uses.
 import { getJson } from './resolved';
-import type { RightStatus, Rights, RightsRow } from './types';
+import type { EffectKind, FlowBasis, FlowNode, RightStatus, Rights, RightsRow, ValuePath } from './types';
 
 /** The record's fixed rows, in the order the site lists them. Rows a record adds are kept after these. */
 const HOLDER_KEYS = [
@@ -58,6 +58,86 @@ function aligned(raw: unknown, keys: string[]): RightsRow[] | null {
   return [...keys.flatMap((key) => byKey.get(key) ?? []), ...valid.filter((row) => !keys.includes(row.key))];
 }
 
+const EFFECT_KINDS: EffectKind[] = [
+  'Held by treasury',
+  'Bought on market',
+  'Burned',
+  'Distributed to holders',
+  'Outside the treasury',
+  'Other',
+];
+const BASES: FlowBasis[] = ['contract', 'governance', 'policy', 'discretion', 'unknown'];
+
+const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+
+/** One flow-map node, or null when it is not one the site could read. */
+function toNode(raw: unknown): FlowNode | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const n = raw as Record<string, unknown>;
+  if (typeof n.title !== 'string' || !n.title.trim()) return null;
+  return { title: n.title, subtitle: text(n.subtitle), detail: text(n.detail) };
+}
+
+/** One value path, or null when it misses what the map draws. */
+function toPath(raw: unknown): ValuePath | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.sourceId !== 'string') return null;
+  const destination = toNode(r.destination);
+  const effect = toNode(r.effect);
+  if (!destination || !effect) return null;
+  const via = Array.isArray(r.via) ? r.via : [];
+  const vias: ValuePath['via'] = [];
+  for (const v of via) {
+    const node = toNode(v);
+    if (!node) return null;
+    const vv = v as Record<string, unknown>;
+    vias.push({
+      ...node,
+      rule: text(vv.rule),
+      basis: BASES.includes(vv.basis as FlowBasis) ? (vv.basis as FlowBasis) : 'unknown',
+      ruleDetail: text(vv.ruleDetail),
+    });
+  }
+  const rem = (r.remittance ?? null) as Record<string, unknown> | null;
+  return {
+    id: text(r.id) || `${r.sourceId}:${destination.title}`,
+    sourceId: r.sourceId,
+    rule: text(r.rule),
+    basis: BASES.includes(r.basis as FlowBasis) ? (r.basis as FlowBasis) : 'unknown',
+    ruleDetail: text(r.ruleDetail),
+    via: vias,
+    destination,
+    effect,
+    effectKind: EFFECT_KINDS.includes(r.effectKind as EffectKind) ? (r.effectKind as EffectKind) : 'Other',
+    state: r.state === 'planned' ? 'planned' : 'reported',
+    remittance: rem
+      ? {
+          policy: text(rem.policy),
+          cadence: text(rem.cadence),
+          amount: text(rem.amount),
+          seen: rem.seen === true,
+        }
+      : null,
+    evidence: text(r.evidence),
+    evidenceUrl: httpUrl(r.evidenceUrl) ? (r.evidenceUrl as string) : '',
+  };
+}
+
+/** The value flow map's sources and paths. Empty arrays when the record carries none. */
+function toFlow(record: Record<string, unknown>): { sources: Rights['sources']; paths: ValuePath[] } {
+  const sources: Rights['sources'] = [];
+  if (Array.isArray(record.sources)) {
+    for (const raw of record.sources) {
+      const node = toNode(raw);
+      const id = (raw as Record<string, unknown>)?.id;
+      if (node && typeof id === 'string') sources.push({ ...node, id });
+    }
+  }
+  const paths = (Array.isArray(record.paths) ? record.paths : []).map(toPath).filter((p): p is ValuePath => p !== null);
+  return { sources, paths };
+}
+
 interface PublishedRights {
   record?: Record<string, unknown> | null;
   ownershipReviewedOn?: string | null;
@@ -82,6 +162,7 @@ export function toRights(published: PublishedRights | null | undefined): Rights 
     revenuePolicy: policy?.status === undefined ? null : policy.status === 'documented' ? 'documented' : 'undocumented',
     ownReviewed: published?.ownershipReviewedOn ?? null,
     vpReviewed: published?.valuePathsReviewedOn ?? null,
+    ...toFlow(record),
   };
 }
 

@@ -4,6 +4,7 @@ import { h, snapshotButton } from './dom';
 import { brandLink } from './SidebarFundamentals';
 import { snapshot } from './snapshot';
 import type { TabDef } from './tabs';
+import { valueFlowMap } from './ValueFlow';
 
 const STATUS_LABELS: Record<RightStatus, string> = {
   yes: 'Unconditional',
@@ -188,6 +189,7 @@ function panel(match: Match, rights: Rights, isDark: () => boolean): HTMLElement
   const instrument = rights.holder.find((row) => row.key === 'Instrument');
   const reviewed = oldestReview(rights.ownReviewed, rights.vpReviewed);
   const age = reviewAgeDays(reviewed);
+  const flow = valueFlowMap(rights);
   const rightsUrl = `${SITE}/${encodeURIComponent(match.slug)}/rights`;
   section.append(
     h(
@@ -222,14 +224,15 @@ function panel(match: Match, rights: Rights, isDark: () => boolean): HTMLElement
           h('p', {}, rights.summary),
         )
       : '',
+    flow ? h('div', { class: 'rights-flow' }, h('h3', { class: 'rights-title' }, 'How Value Flows'), flow) : '',
     h('h3', { class: 'rights-title' }, 'Rights and Control'),
     h('div', { class: 'rights-cards' }, holderCard(rights.holder), controlCard(rights.control)),
     h(
       'div',
       { class: 'note' },
-      "The coin's published rights record on 01Resolved. ",
-      h('a', { href: rightsUrl, target: '_blank', rel: 'noopener' }, 'How Value Flows'),
-      ' is on its Rights tab.',
+      "The coin's published rights record on 01Resolved, as its ",
+      h('a', { href: rightsUrl, target: '_blank', rel: 'noopener' }, 'Rights tab'),
+      ' shows it.',
     ),
     brandLink(match.slug),
   );

@@ -23,6 +23,8 @@ export interface AllocationToken {
   symbol: string;
   amount: string;
   value: string;
+  /** The token's icon, as the site shows it. */
+  url?: string | null;
 }
 
 export interface AllocationCategory {
@@ -57,7 +59,9 @@ interface OverviewBody {
 
 interface AllocationBody {
   totalValue: string | null;
-  categories: (Omit<AllocationCategory, 'tokens'> & { tokens?: AllocationToken[] | null })[] | null;
+  categories:
+    | (Omit<AllocationCategory, 'tokens'> & { tokens?: (AllocationToken & { url?: string | null })[] | null })[]
+    | null;
 }
 
 /** Keeps the allocation the site would draw: a positive total and at least one category. */
@@ -66,7 +70,7 @@ export function toAllocation(body: AllocationBody): Treasury['allocation'] {
     name: c.name,
     value: c.value,
     accountCount: c.accountCount ?? 0,
-    tokens: c.tokens ?? [],
+    tokens: (c.tokens ?? []).map((t) => ({ symbol: t.symbol, amount: t.amount, value: t.value, url: t.url ?? null })),
   }));
   if (!body.totalValue || !(Number(body.totalValue) > 0) || !categories.length) return null;
   return { total: body.totalValue, categories };
