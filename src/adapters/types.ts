@@ -7,6 +7,8 @@ export interface Match {
   name: string;
   symbol: string;
   mint: string;
+  /** The coin's icon on CoinGecko's image CDN, when the directory has one. The popup asks CoinGecko otherwise. */
+  icon?: string;
 }
 
 /** Point in time: `t` in epoch milliseconds. */
@@ -23,6 +25,21 @@ export interface Fundamentals {
   premiumPct: string | null;
   runwayMonths: { min: string | null; max: string | null } | null;
   holders: number | null;
+  /** Ownership coins: the Runway Breakdown's monthly allowance. Absent in older cached answers, as the two below. */
+  monthlyAllowanceUsd?: string | null;
+  /** Ownership coins: the directory's ICO Return (percent units). */
+  icoReturnPct?: string | null;
+  /** Buyback tokens: four columns of the homepage's Buyback Tokens table, over the same three months. */
+  buyback?: Buyback | null;
+}
+
+export interface Buyback {
+  /** Percent units. */
+  yieldPct: string | null;
+  supplyGrowthPct: string | null;
+  netToHoldersPct: string | null;
+  /** The table's Buybacks (Annualized). */
+  buybacksAnnualizedUsd: string | null;
 }
 
 /** One daily observation, exactly as the API sends it (decimal string values). */
@@ -197,6 +214,7 @@ export type Request =
   | { type: 'treasury'; slug: string }
   | { type: 'holders'; match: Match }
   | { type: 'rights'; slug: string }
-  | { type: 'icon'; url: string };
+  | { type: 'icon'; url: string }
+  | { type: 'coinIcon'; cgId: string };
 
 export type Response<T> = { ok: true; data: T } | { ok: false; error: string };

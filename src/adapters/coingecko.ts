@@ -37,3 +37,19 @@ export async function priceHistory(cgId: string, days: string): Promise<Point[]>
 
 /** The one host whose token icons the service worker fetches (CoinGecko's image CDN answers CORS, so no host permission is needed). */
 export const ICON_HOST = 'coin-images.coingecko.com';
+
+/**
+ * The coin's own icon on CoinGecko's image CDN, or null. For the popup, when 01Resolved's icon for the coin is on
+ * another host.
+ */
+export async function coinIcon(cgId: string): Promise<string | null> {
+  const body = await get<{ image?: { large?: string; small?: string } }>(
+    `/coins/${encodeURIComponent(cgId)}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`,
+  );
+  const url = body.image?.large ?? body.image?.small;
+  try {
+    return url && new URL(url).protocol === 'https:' && new URL(url).hostname === ICON_HOST ? url : null;
+  } catch {
+    return null;
+  }
+}

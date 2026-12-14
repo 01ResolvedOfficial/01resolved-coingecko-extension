@@ -7,6 +7,7 @@ import {
   formatPercent,
   formatPremium,
   formatRunway,
+  formatSignedPercent,
   formatSupplyShare,
   formatTokenPrice,
   formatUsd,
@@ -142,4 +143,33 @@ describe('holders figures', () => {
     ['40', '40%'],
     ['0.7999999999999999', '0.79%'],
   ])('percent tile %s -> %s', (value, expected) => expect(formatPercent(value)).toBe(expected));
+});
+
+describe('formatSignedPercent', () => {
+  // The ICO Return column on /ownership-coins.
+  it.each([
+    ['65.72121214688090000000', '+65.72%'],
+    ['-43.00589637586328571400', '-43%'],
+    ['-25.47269295818335000000', '-25.47%'],
+    ['-0.00', '0%'],
+  ])('%s -> %s', (value, expected) => expect(formatSignedPercent(value)).toBe(expected));
+
+  // Supply Growth and Net to Holders in the homepage's Buyback Tokens table.
+  it.each([
+    ['31.69', '+31.69%'],
+    ['-22.57', '-22.57%'],
+    ['-2.53', '-2.53%'],
+    ['-6.30', '-6.3%'],
+    ['0.00', '0.00%'],
+    ['-0.00', '0.00%'],
+  ])('buyback table %s -> %s', (value, expected) => expect(formatSignedPercent(value, '0.00%')).toBe(expected));
+});
+
+describe('Buybacks (Annualized)', () => {
+  // The homepage's Buyback Tokens table.
+  it.each([
+    ['26874934.99', '$26.87M'],
+    ['13326380.81', '$13.32M'],
+    ['751530', '$751.53K'],
+  ])('%s -> %s', (value, expected) => expect(formatUsd(value, 'floor', true)).toBe(expected));
 });

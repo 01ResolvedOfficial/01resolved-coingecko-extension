@@ -1,6 +1,6 @@
 // Every network call the extension makes runs here, behind a cache, so CoinGecko pages never wait on or break
 // because of 01Resolved or the CoinGecko API.
-import { ICON_HOST, priceHistory, solanaMints } from '../adapters/coingecko';
+import { coinIcon, ICON_HOST, priceHistory, solanaMints } from '../adapters/coingecko';
 import { governance } from '../adapters/governance';
 import { holders } from '../adapters/holders';
 import { directory, financials, fundamentals, growth, navHistory } from '../adapters/resolved';
@@ -20,7 +20,7 @@ export async function match(cgId: string): Promise<Match | null> {
   const coins = await cached('o1r:directory', HOUR, directory);
   const coin = coins[mint];
   if (!coin) return null;
-  const { holders: _holders, ...rest } = coin;
+  const { holders: _holders, icoReturn: _icoReturn, ...rest } = coin;
   return { ...rest, cgId };
 }
 
@@ -31,8 +31,7 @@ async function handle(request: Request): Promise<unknown> {
     case 'fundamentals': {
       const { match: coin } = request;
       const coins = await cached('o1r:directory', HOUR, directory);
-      const holders = coins[coin.mint]?.holders ?? null;
-      return cached(`o1r:fundamentals:${coin.slug}`, 10 * MINUTE, () => fundamentals(coin, holders));
+      return cached(`o1r:fundamentals:${coin.slug}`, 10 * MINUTE, () => fundamentals(coin, coins[coin.mint] ?? null));
     }
     case 'nav':
       return cached(`o1r:nav:${request.slug}:${request.range}`, 10 * MINUTE, () =>
@@ -56,6 +55,8 @@ async function handle(request: Request): Promise<unknown> {
       return cached(`o1r:holders:${request.match.slug}`, 10 * MINUTE, () => holders(request.match));
     case 'rights':
       return cached(`o1r:rights:${request.slug}`, 10 * MINUTE, () => rights(request.slug));
+    case 'coinIcon':
+      return cached(`cg:coin-icon:${request.cgId}`, 24 * HOUR, () => coinIcon(request.cgId));
     case 'icon':
       return cached(`o1r:icon:${request.url}`, 24 * HOUR, () => icon(request.url));
   }

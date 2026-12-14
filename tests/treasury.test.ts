@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buybacksAnnualized } from '../src/adapters/resolved';
 import { type Allowance, type Runway, toAllocation, treasury } from '../src/adapters/treasury';
 import { formatAmount, formatMonths, formatShare, formatUsd } from '../src/ui/format';
 import { allowanceRows, runwayRows, share, snapshotUtc } from '../src/ui/TreasuryTab';
@@ -208,4 +209,22 @@ describe('reading the treasury', () => {
       allocation: { total: '1' },
     });
   });
+});
+
+describe('buybacksAnnualized', () => {
+  it('counts what is bought and held (Jupiter: $26.87M on the homepage table)', () =>
+    expect(buybacksAnnualized([{ treatment: 'controlled', annualizedUsd: '26874934.99' }])).toBe('26874934.99'));
+
+  it('counts what is delivered and leaves out set-aside liquidity, fees and new supply (ORE)', () =>
+    expect(
+      buybacksAnnualized([
+        { treatment: 'delivered', annualizedUsd: '27223942.36' },
+        { treatment: 'delivered', annualizedUsd: '3024882.48' },
+        { treatment: 'controlled', annualizedUsd: '3228620.26', setAside: true },
+        { treatment: 'excluded', annualizedUsd: '4320009.70' },
+        { treatment: 'new_supply', annualizedUsd: '-39745299.54' },
+      ]),
+    ).toBe('30248824.84'));
+
+  it('is null with nothing to count', () => expect(buybacksAnnualized([])).toBeNull());
 });

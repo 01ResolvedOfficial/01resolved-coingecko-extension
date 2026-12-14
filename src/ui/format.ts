@@ -64,6 +64,17 @@ export function formatPremium(value: string): string {
   return `${sign}${commas(digits.split('.')[0]!)}${digits.includes('.') ? `.${digits.split('.')[1]}` : ''}%`;
 }
 
+/**
+ * A signed percentage as the ICO Return column and the buyback table's Supply Growth and Net to Holders show it: two
+ * decimals cut toward zero, trailing zeros dropped (`+65.72%`, `-43%`, `-6.3%`). `zero` is how that place writes
+ * nothing: `0%` in the ICO Return column, `0.00%` in the buyback table.
+ */
+export function formatSignedPercent(value: string, zero = '0%'): string {
+  const number = trunc(dec(value), 2);
+  if (isZero(number)) return zero;
+  return `${isNegative(number) ? '' : '+'}${toPlain(number)}%`;
+}
+
 /** Months of runway as the Financials card shows them: `8–13 mo`, `<1 mo`, `5 mo–3 yr`, `2+ yr`. */
 export function formatRunway(min: string | null | undefined, max: string | null | undefined): string {
   if (!min || !max) return UNAVAILABLE;
