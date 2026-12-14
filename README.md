@@ -33,12 +33,9 @@ Coverage follows 01Resolved: every ownership coin it covers that CoinGecko lists
 
 ## Install
 
-The Chrome Web Store listing is in review. Until it is live, install the release build:
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/01resolved-token-fundamen/bkjgjibpmnncechgjcaogjlfkefcdffp), then open https://www.coingecko.com/en/coins/umbra to see it.
 
-1. Download `01resolved-coingecko-extension-<version>.zip` from the [latest release](https://github.com/01ResolvedOfficial/01resolved-coingecko-extension/releases/latest).
-2. Unzip it into a folder.
-3. Open `chrome://extensions`, turn on Developer mode, choose Load unpacked and select that folder.
-4. Open https://www.coingecko.com/en/coins/umbra to see it.
+To try a build before it reaches the store, download `01resolved-coingecko-extension-<version>.zip` from the [latest release](https://github.com/01ResolvedOfficial/01resolved-coingecko-extension/releases/latest), unzip it into a folder, open `chrome://extensions`, turn on Developer mode, choose Load unpacked and select that folder.
 
 ### Build from source
 
