@@ -91,9 +91,9 @@ describe('flow tone', () => {
   });
 
   it('is amber at an undocumented remittance, even when the kind reaches holders', () => {
-    expect(flowTone(path({ remittance: { policy: 'undocumented', cadence: 'monthly', amount: 'all', seen: false } }))).toBe(
-      'boundary',
-    );
+    expect(
+      flowTone(path({ remittance: { policy: 'undocumented', cadence: 'monthly', amount: 'all', seen: false } })),
+    ).toBe('boundary');
   });
 
   it('groups the basis as the legend does', () => {
