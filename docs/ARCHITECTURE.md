@@ -40,6 +40,7 @@ The content script reads the coin's CoinGecko id from the page (the `data-coin-a
 | 01Resolved fundamentals, NAV history, operating metrics, financials, proposals | 10 minutes |
 | 01Resolved treasury allocation and runway inputs                               | 10 minutes |
 | 01Resolved holders (with wallet names), rights record                          | 10 minutes |
+| Token icons from CoinGecko's image CDN (as data URLs, for Snapshot images)     | 1 day      |
 
 A coin without a published rights record gets a 404, which is cached as an answer. Two callers asking for the same thing share one request. When a refresh fails (a rate limit or an outage), the last good answer is served instead for up to a day past its refresh time, and a section with nothing to show stays hidden. Each time the service worker starts, it deletes answers older than that.
 

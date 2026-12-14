@@ -154,7 +154,18 @@ export interface ValuePath {
   effectKind: EffectKind;
   state: 'reported' | 'planned';
   /** The remittance step (moving what arrived into the DAO), when the path has one. */
-  remittance: { policy: string; cadence: string; amount: string; seen: boolean } | null;
+  remittance: {
+    policy: string;
+    cadence: string;
+    /** Set when `cadence` is `other`. */
+    cadenceNote?: string;
+    amount: string;
+    /** Percent, when `amount` is `share`. */
+    share?: string;
+    /** What has arrived so far, shown for an undocumented remittance. */
+    arrived?: string;
+    seen: boolean;
+  } | null;
   evidence: string;
   evidenceUrl: string;
 }

@@ -1,3 +1,4 @@
+import { ICON_HOST } from '../adapters/coingecko';
 import type { AllocationCategory, Allowance, Runway, Treasury } from '../adapters/treasury';
 import type { Match } from '../adapters/types';
 import { h, snapshotButton } from './dom';
@@ -244,19 +245,18 @@ export const treasuryTab: TabDef = {
   render: async ({ match, ask }, isDark) => {
     const res = await ask<Treasury | null>({ type: 'treasury', slug: match.slug });
     if (!res.ok || !res.data || !(res.data.allocation || res.data.runway)) return null;
-    // Icons load in parallel before the panel is drawn; a host the extension cannot reach answers null and the
-    // image falls back to the direct URL in the page.
-    const urls = [
-      ...new Set((res.data.allocation?.categories ?? []).flatMap((c) => c.tokens.map((t) => t.url).filter(Boolean))),
-    ] as string[];
-    const icons = new Map(
-      await Promise.all(
-        urls.map(async (url) => {
-          const iconRes = await ask<string | null>({ type: 'icon', url }).catch(() => null);
-          return [url, iconRes?.ok ? iconRes.data : null] as const;
-        }),
-      ),
-    );
-    return panel(match, res.data, isDark, icons);
+    // The panel draws at once with the direct icon URLs; each CoinGecko icon then swaps to the worker's cached
+    // data URL, so it also renders inside Snapshot PNGs. Icons on other hosts stay direct, as on the site.
+    const content = panel(match, res.data, isDark, new Map());
+    for (const img of content.querySelectorAll<HTMLImageElement>('img.token-icon')) {
+      const url = img.getAttribute('src') ?? '';
+      if (!url.startsWith(`https://${ICON_HOST}/`)) continue;
+      void ask<string | null>({ type: 'icon', url })
+        .then((iconRes) => {
+          if (iconRes.ok && iconRes.data) img.src = iconRes.data;
+        })
+        .catch(() => undefined);
+    }
+    return content;
   },
 };

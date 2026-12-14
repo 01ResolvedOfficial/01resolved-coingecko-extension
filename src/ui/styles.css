@@ -838,9 +838,14 @@ a:hover {
   top: 50%;
   transform: translate(-50%, -50%);
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 5px;
-  white-space: nowrap;
+  gap: 2px 5px;
+  max-width: 100%;
+  width: max-content;
+  white-space: normal;
+  text-align: center;
   background: var(--raised);
   border: 1px solid var(--line);
   border-radius: 999px;

@@ -1,6 +1,6 @@
 // Every network call the extension makes runs here, behind a cache, so CoinGecko pages never wait on or break
 // because of 01Resolved or the CoinGecko API.
-import { priceHistory, solanaMints } from '../adapters/coingecko';
+import { ICON_HOST, priceHistory, solanaMints } from '../adapters/coingecko';
 import { governance } from '../adapters/governance';
 import { holders } from '../adapters/holders';
 import { directory, financials, fundamentals, growth, navHistory } from '../adapters/resolved';
@@ -57,28 +57,31 @@ async function handle(request: Request): Promise<unknown> {
     case 'rights':
       return cached(`o1r:rights:${request.slug}`, 10 * MINUTE, () => rights(request.slug));
     case 'icon':
-      return cached(`o1r:icon:${request.url}`, 7 * 24 * HOUR, () => icon(request.url));
+      return cached(`o1r:icon:${request.url}`, 24 * HOUR, () => icon(request.url));
   }
 }
 
+const ICON_MAX_BYTES = 256 * 1024;
+
 /**
- * A token icon as a data URL, so it renders inside Snapshot PNGs and touches no host the page does not already
- * use. Hosts outside the extension's permissions answer null; the page then loads the image directly, as the
- * 01Resolved site does.
+ * A token icon as a data URL, so it renders inside Snapshot PNGs. Only CoinGecko's image CDN is fetched (no host
+ * permission needed: it answers CORS); any other host answers null and the page loads the image directly, as the
+ * 01Resolved site does. A network failure throws, so it is not cached.
  */
-export async function icon(url: string): Promise<string | null> {
+export async function icon(url: string, fetcher: typeof fetch = fetch): Promise<string | null> {
   let target: URL;
   try {
     target = new URL(url);
   } catch {
     return null;
   }
-  if (target.protocol !== 'https:') return null;
-  const response = await fetch(target, { credentials: 'omit' }).catch(() => null);
-  const type = response?.headers.get('content-type')?.split(';').shift()?.trim().toLowerCase() ?? '';
-  if (!response?.ok || !type.startsWith('image/')) return null;
-  const bytes = await response.arrayBuffer().catch(() => null);
-  if (!bytes || bytes.byteLength > 256 * 1024) return null;
+  if (target.protocol !== 'https:' || target.hostname !== ICON_HOST) return null;
+  const response = await fetcher(target, { credentials: 'omit', signal: AbortSignal.timeout(4000) });
+  if (!response.ok) throw new Error(`Icon ${response.status}`);
+  const type = response.headers.get('content-type')?.split(';').shift()?.trim().toLowerCase() ?? '';
+  if (!type.startsWith('image/') || Number(response.headers.get('content-length') ?? 0) > ICON_MAX_BYTES) return null;
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength > ICON_MAX_BYTES) return null;
   let binary = '';
   const view = new Uint8Array(bytes);
   for (let i = 0; i < view.length; i += 8192) binary += String.fromCharCode(...view.subarray(i, i + 8192));

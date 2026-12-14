@@ -42,11 +42,15 @@ const BASIS_LABELS: Record<FlowBasis, string> = {
 
 const CADENCE_LABELS: Record<string, string> = { weekly: 'Weekly', monthly: 'Monthly', quarterly: 'Quarterly' };
 
-/** The remittance marker's label, e.g. "Monthly sweep to the DAO". */
-export function remittanceLabel(remittance: NonNullable<ValuePath['remittance']>): string {
-  const cadence = CADENCE_LABELS[remittance.cadence] ?? 'Scheduled';
-  if (remittance.amount === 'each-time') return `${cadence} transfer to the DAO`;
-  return `${cadence} sweep to the DAO`;
+/** The remittance marker's label as the site words it, e.g. "Monthly sweep to the DAO" or "Weekly 50% to the DAO". */
+export function remittanceLabel(remittance: NonNullable<ValuePath['remittance']>, destination = 'the DAO'): string {
+  const cadence =
+    remittance.cadence === 'other'
+      ? remittance.cadenceNote?.trim() || 'Scheduled'
+      : (CADENCE_LABELS[remittance.cadence] ?? 'Scheduled');
+  if (remittance.amount === 'share') return `${cadence} ${remittance.share?.trim() || '?'}% to ${destination}`;
+  if (remittance.amount === 'each-time') return `${cadence} transfer to ${destination}`;
+  return `${cadence} sweep to ${destination}`;
 }
 
 function nodeTile(node: FlowNode, icon: IconName, tone?: FlowTone, extraTitle = ''): HTMLElement {
@@ -89,7 +93,10 @@ function remittanceMarker(path: ValuePath): HTMLElement | null {
     {
       class: 'flow-remit',
       'data-documented': String(documented),
-      title: `${remittanceLabel(rem)}. ${rem.seen ? 'Last transfer seen onchain.' : 'Not verified: no transfer seen onchain yet.'}`,
+      // As on the site: a documented remittance names its rule; an undocumented one says what has arrived.
+      title: documented
+        ? `${remittanceLabel(rem, path.destination.title || undefined)}. ${rem.seen ? 'Last transfer seen onchain.' : 'Not verified: no transfer seen onchain yet.'}`
+        : rem.arrived?.trim() || 'Undocumented Remittance',
     },
     flowIcon('repeat', 10),
   );

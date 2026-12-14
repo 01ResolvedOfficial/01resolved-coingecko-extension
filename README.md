@@ -55,11 +55,12 @@ The toolbar button shows whether 01Resolved covers the coin in the current tab, 
 
 ## Where the data comes from
 
-| Data                                                                                                                | Source                                                      |
-| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Price history, coin list and contract addresses                                                                     | CoinGecko API: `/coins/list`, `/coins/{id}/market_chart`    |
-| NAV, runway, holders, operating metrics, revenue, expenses, proposals, top holders and wallet names, rights records | 01Resolved, through the same public routes its website uses |
-| Treasury allocation, runway inputs                                                                                  | 01Resolved, through the same public routes its website uses |
+| Data                                                                                                                | Source                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Price history, coin list and contract addresses                                                                     | CoinGecko API: `/coins/list`, `/coins/{id}/market_chart`                                   |
+| NAV, runway, holders, operating metrics, revenue, expenses, proposals, top holders and wallet names, rights records | 01Resolved, through the same public routes its website uses                                |
+| Treasury allocation, runway inputs                                                                                  | 01Resolved, through the same public routes its website uses                                |
+| Token icons in the Treasury tab                                                                                     | CoinGecko's image CDN (`coin-images.coingecko.com`); icons on other hosts load in the page |
 
 The price always comes from the CoinGecko API, never from the page. Responses are cached in the browser (the coin list for a day, prices for 5 minutes, 01Resolved figures for 10 minutes), which keeps the extension well inside the public API's rate limit.
 

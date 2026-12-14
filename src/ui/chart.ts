@@ -135,7 +135,7 @@ export function lineChart(o: LineChartOptions): HTMLElement {
   svg.addEventListener('mousemove', (event) => {
     const box = svg.getBoundingClientRect();
     const t = t0 + ((((event.clientX - box.left) / box.width) * WIDTH - pad.left) / plotW) * (t1 - t0);
-    const rows: string[] = [];
+    const rows: { color: string; text: string }[] = [];
     let shownT = t;
     o.series.forEach((series, i) => {
       const dot = dots[i]!;
@@ -148,15 +148,18 @@ export function lineChart(o: LineChartOptions): HTMLElement {
       dot.setAttribute('cx', String(x(p.t)));
       dot.setAttribute('cy', String(y(p.v)));
       dot.setAttribute('visibility', 'visible');
-      rows.push(`${series.label}: ${(o.tipValue ?? ((n: number) => o.yFormat(n, 0)))(p.v)}`);
+      rows.push({
+        color: series.color,
+        text: `${series.label}: ${(o.tipValue ?? ((n: number) => o.yFormat(n, 0)))(p.v)}`,
+      });
     });
     cursor.setAttribute('x1', String(x(shownT)));
     cursor.setAttribute('x2', String(x(shownT)));
     cursor.setAttribute('visibility', 'visible');
     tip.replaceChildren(
       h('div', { class: 'muted' }, tipFormat(shownT)),
-      ...rows.map((r, i) =>
-        h('div', { class: 'tip-row' }, h('i', { class: 'tip-dot', style: `background:${o.series[i]?.color}` }), r),
+      ...rows.map((r) =>
+        h('div', { class: 'tip-row' }, h('i', { class: 'tip-dot', style: `background:${r.color}` }), r.text),
       ),
     );
     tip.hidden = false;

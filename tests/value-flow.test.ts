@@ -121,3 +121,23 @@ describe('the map', () => {
     expect(valueFlowMap({})).toBeNull();
   });
 });
+
+describe('remittance labels, as the site words them', () => {
+  it('names a share, an other cadence and the destination', () => {
+    expect(
+      remittanceLabel(
+        { policy: 'documented', cadence: 'weekly', amount: 'share', share: '50', seen: true },
+        'the treasury',
+      ),
+    ).toBe('Weekly 50% to the treasury');
+    expect(
+      remittanceLabel({
+        policy: 'documented',
+        cadence: 'other',
+        cadenceNote: 'Daily',
+        amount: 'each-time',
+        seen: true,
+      }),
+    ).toBe('Daily transfer to the DAO');
+  });
+});

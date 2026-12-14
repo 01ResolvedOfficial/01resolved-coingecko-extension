@@ -34,3 +34,6 @@ export async function priceHistory(cgId: string, days: string): Promise<Point[]>
   );
   return (body.prices ?? []).filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v)).map(([t, v]) => ({ t, v }));
 }
+
+/** The one host whose token icons the service worker fetches (CoinGecko's image CDN answers CORS, so no host permission is needed). */
+export const ICON_HOST = 'coin-images.coingecko.com';

@@ -1,6 +1,6 @@
 {
   "name": "01resolved-coingecko-extension",
-  "version": "0.3.1",
+  "version": "0.3.3",
   "private": true,
   "description": "01Resolved token fundamentals on CoinGecko coin pages",
   "license": "MIT",

@@ -115,7 +115,10 @@ function toPath(raw: unknown): ValuePath | null {
       ? {
           policy: text(rem.policy),
           cadence: text(rem.cadence),
+          cadenceNote: text(rem.cadenceNote),
           amount: text(rem.amount),
+          share: text(rem.share),
+          arrived: text(rem.arrived),
           seen: rem.seen === true,
         }
       : null,
