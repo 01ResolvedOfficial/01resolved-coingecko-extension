@@ -20,7 +20,7 @@ description: Pull request, commit authorship and copy rules for all 01Resolved r
 
 ## Process
 
-- PRs target `dev` (staging) unless they are release PRs, which target `main` and only ever contain cherry-picked commits.
+- In `01resolved-api` and `01resolved-web`, PRs target `dev` (staging) unless they are release PRs, which target `main` and only ever contain cherry-picked commits. Single-branch repos (`01resolved-thesis-ledger`, `01resolved-coingecko-extension`, `01resolved-dealroom`, `01r-watcher`) have no `dev`: PRs target their default branch (`main`, or `master` in 01r-watcher).
 - CI green and Devin Review clean before handing a PR back. The owner merges; never merge yourself.
 - Every reported bug has a Linear issue in team 01R. Keep it updated: root cause, PR link, which environment the fix reaches and when. Update the existing issue; never open a near-duplicate.
 - Done means the reporter's problem is gone where they saw it, with evidence. Merged is not done; deployed and verified is.

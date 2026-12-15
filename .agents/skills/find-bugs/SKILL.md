@@ -9,7 +9,7 @@ Review changes on this branch for bugs, security vulnerabilities, and code quali
 
 ## Phase 1: Complete Input Gathering
 
-1. Get the FULL diff against the branch this work merges into (the PR base, not the repo default — release PRs target `main` while the default is often `dev`): `git diff origin/$(gh pr view --json baseRefName --jq '.baseRefName' 2>/dev/null || gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name')...HEAD` (the `origin/` prefix matters: release work branches off `origin/main` without a local `main`, so a bare ref would not resolve)
+1. Get the FULL diff against the branch this work merges into (the PR base, not the repo default — release PRs target `main` while the default is often `dev`): `git diff origin/<base>...HEAD`, where `<base>` is the base the review request or PR names first, then `gh pr view --json baseRefName --jq '.baseRefName'` when a PR exists, then the repo default. Always resolve through the `origin/` ref: detached checkouts and release work often have no local base branch (the `origin/` prefix matters: release work branches off `origin/main` without a local `main`, so a bare ref would not resolve)
 2. If output is truncated, read each changed file individually until you have seen every changed line
 3. List all files modified in this branch before proceeding
 
