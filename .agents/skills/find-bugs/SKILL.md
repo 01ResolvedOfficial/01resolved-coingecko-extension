@@ -9,7 +9,7 @@ Review changes on this branch for bugs, security vulnerabilities, and code quali
 
 ## Phase 1: Complete Input Gathering
 
-1. Get the FULL diff: `git diff $(gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name')...HEAD`
+1. Get the FULL diff against the branch this work merges into (the PR base, not the repo default — release PRs target `main` while the default is often `dev`): `git diff $(gh pr view --json baseRefName --jq '.baseRefName' 2>/dev/null || gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name')...HEAD`
 2. If output is truncated, read each changed file individually until you have seen every changed line
 3. List all files modified in this branch before proceeding
 
