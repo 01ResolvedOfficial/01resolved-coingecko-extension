@@ -6,9 +6,9 @@ Text to paste into the Chrome Web Store developer dashboard. Upload `01resolved-
 
 **Name:** 01Resolved Token Fundamentals
 
-**Summary** (132 characters at most):
+**Summary:** the dashboard takes it from the manifest's `description` (132 characters at most):
 
-> Treasury value, NAV, runway, buybacks, financials, holders, proposals and rights from 01Resolved on CoinGecko coin pages.
+> Treasury NAV, premium to NAV, runway, financials, holders, proposals and rights from 01Resolved on CoinGecko coin pages.
 
 **Category:** Tools
 
