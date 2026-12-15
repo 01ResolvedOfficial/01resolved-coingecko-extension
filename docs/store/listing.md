@@ -8,7 +8,7 @@ Text to paste into the Chrome Web Store developer dashboard. Upload `01resolved-
 
 **Summary** (132 characters at most):
 
-> Treasury NAV, premium to NAV, runway, financials, holders, proposals and rights from 01Resolved on CoinGecko coin pages.
+> Treasury value, NAV, runway, buybacks, financials, holders, proposals and rights from 01Resolved on CoinGecko coin pages.
 
 **Category:** Tools
 
@@ -20,9 +20,10 @@ Text to paste into the Chrome Web Store developer dashboard. Upload `01resolved-
 >
 > For the coins 01Resolved covers, the extension adds:
 >
-> - Fundamentals in the left column: treasury NAV, NAV per token, premium or discount to NAV, runway and holders.
+> - Fundamentals in the left column: Treasury Value, NAV/AS (NAV per adjusted share), Prem/Disc (premium or discount to NAV), runway and holders.
+> - A toolbar popup with the coin's headline figures. For an ownership coin: treasury value, NAV/AS, premium or discount, runway, monthly allowance and return since its ICO. For a buyback token such as Jupiter, ORE, Metaplex or Raydium: buyback yield, supply growth, net to holders and annualized buybacks, from the same three-month figures as the 01Resolved homepage table. Its switch turns the extension on or off.
 > - Price vs NAV: the CoinGecko price plotted against 01Resolved's NAV per token.
-> - Operating Performance: the project's daily metrics with their 30-day change and a sparkline.
+> - Operating Performance: the project's daily metrics with their 30-day change and a sparkline, such as Jupiter's swap volume, perps volume, net deposits and staked JUP.
 > - A Financials tab: monthly revenue and expenses, with a statement table by category.
 > - A Treasury tab: what the treasury holds, by category and token with each token's icon, and the inputs behind the runway.
 > - A Holders tab: the ten largest holders with their share, amount and value, and the names 01Resolved shows for known wallets.
@@ -33,7 +34,7 @@ Text to paste into the Chrome Web Store developer dashboard. Upload `01resolved-
 >
 > The figures are the ones www.01resolved.com publishes for the same coin, rounded the same way. Prices come from the CoinGecko API.
 >
-> On a coin 01Resolved does not cover, the extension adds nothing. For a Solana coin it reads 01Resolved's public list of covered coins, at most once an hour and without saying which coin you are viewing.
+> On a coin 01Resolved does not cover, the extension adds nothing. For a Solana coin it reads 01Resolved's public lists of covered coins, at most once an hour and without saying which coin you are viewing.
 >
 > No account, no analytics, no tracking. The source code is public.
 
